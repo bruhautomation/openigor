@@ -3,7 +3,7 @@ package settings
 import "strings"
 
 // tips explain each setting in a sentence or two: what it does, and what its choices mean. The page of
-// the settings shows them behind the small i beside a name.
+// the settings and the screen itself show them behind the small i beside a name.
 var tips = map[string]string{
 	"saver.on":        "Shows something calm while nobody uses the screen. Off keeps the last page on.",
 	"saver.kind":      "What the screensaver shows. Aurora and Stars move slowly. A mix takes turns between those you choose. Nothing turns the screen off.",

@@ -290,6 +290,11 @@ func (s *Shell) down(t hw.Touch, now time.Time) {
 		return
 	}
 	s.fingers[t.ID] = f
+	if l == onSettings && s.tipOf != "" { // any touch puts an explanation away; one on its own i does so when it is lifted
+		if p := s.sets.hit(t.X, t.Y, s.u); p == nil || p.id != "i:"+s.tipOf {
+			s.tipOf = ""
+		}
+	}
 	if e := int(26 * s.u); l == onBase || l == onPanel || l == onSettings {
 		if t.Y < e {
 			f.edge = -1

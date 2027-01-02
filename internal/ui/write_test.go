@@ -39,7 +39,12 @@ func TestWrites(t *testing.T) {
 		open := func(key string) {
 			b.OpenSettings("about")
 			b.run(700 * time.Millisecond)
-			press(key)
+			p := b.part(key)
+			if p == nil {
+				t.Fatalf("%v: there is no %s", size, key)
+			}
+			b.tap(p.r.Max.X-p.r.Dx()/8, (p.r.Min.Y+p.r.Max.Y)/2) // on what it says: an i may be in the middle
+			b.run(100 * time.Millisecond)
 		}
 		open("device.name")
 		press("kback")

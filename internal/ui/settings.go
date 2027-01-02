@@ -29,7 +29,7 @@ func (s *Shell) open(group string) {
 	}
 	s.roll, s.fling = 0, 0
 	s.setting.to, s.panel.to = 1, 0
-	s.unfold, s.typing = "", nil
+	s.unfold, s.typing, s.tipOf = "", nil, ""
 }
 
 // OpenSettings is open for others.
@@ -221,7 +221,7 @@ func (s *Shell) drawSettings() []image.Rectangle {
 		s.roll = s.rollMost
 	}
 
-	title := "Settings"
+	title, line := "Settings", "" // on a wide screen the page's own line stands over it; on a tall one it is in the list
 	if !s.wide() && s.group != "" {
 		for _, g := range groups {
 			if g.ID == s.group {
@@ -229,13 +229,21 @@ func (s *Shell) drawSettings() []image.Rectangle {
 			}
 		}
 	}
-	parts = append(parts, part{id: "title", r: s.box(0, 0, w, headH), key: title, draw: func(c *paint.Canvas) {
+	if s.wide() {
+		for _, g := range groups {
+			if g.ID == s.group {
+				line = g.Line
+			}
+		}
+	}
+	parts = append(parts, part{id: "title", r: s.box(0, 0, w, headH), key: title + line, draw: func(c *paint.Canvas) {
 		c.Copy(s.sets.back.RGBA, 0, 0)
 		x := 40 * u
 		if !s.wide() && s.group != "" {
 			x = 92 * u
 		}
 		c.Text(bold, 40*u, title, x, 50*u, 0, k.text)
+		c.Text(plain, 24*u, paint.Fit(plain, 24*u, line, listW-pad-112*u), listX+pad, 50*u, 0, k.dim)
 	}})
 	button := func(id, icon string, x float32, tap func()) {
 		parts = append(parts, part{id: id, r: s.box(x-34*u, 16*u, 68*u, 68*u), key: s.lit(id), tap: tap, draw: func(c *paint.Canvas) {
@@ -253,12 +261,73 @@ func (s *Shell) drawSettings() []image.Rectangle {
 		at := headH + 10*u + (h-headH-20*u-tall)*float32(min(max(s.roll/s.rollMost, 0), 1))
 		parts = append(parts, part{id: "bar", r: s.box(w-12*u, at, 6*u, tall), key: fmt.Sprint(at), draw: func(c *paint.Canvas) { c.Round(w-12*u, at, 6*u, tall, 3*u, k.text.At(.22)) }})
 	}
+	parts = s.tip(parts, window)
 	return s.sets.show(s.w, s.h, s.lookName+fmt.Sprint(s.wide()), func(c *paint.Canvas) {
 		k.backdrop(c)
 		if s.wide() {
 			c.Fill(image.Rect(int(listX)-1, int(headH), int(listX), s.h), k.line)
 		}
 	}, parts)
+}
+
+// info is the small i behind a name that ends at x, with what the setting does: a touch shows it.
+func (s *Shell) info(d settings.Def, x, y float32, slide func(hw.Phase, float32, float32), row func(part, float32)) {
+	k, u, id := s.look, s.u, "i:"+d.Key
+	if d.Tip() == "" {
+		return
+	}
+	row(part{id: id, r: s.box(x-8*u, y-36*u, 76*u, 72*u), key: fmt.Sprint(x, y, s.tipOf == d.Key, s.lit(id)), slide: slide, tap: func() {
+		s.fling = 0
+		if s.tipOf == d.Key {
+			s.tipOf = ""
+			return
+		}
+		s.tipOf = d.Key
+	}, draw: func(c *paint.Canvas) {
+		col := k.dim
+		if s.tipOf == d.Key || s.pressed == id {
+			col = k.accent
+		}
+		c.Icon("info", x+24*u, y, 27*u, col)
+	}}, 0)
+}
+
+// tipW is how much of a row's width the small i takes.
+const tipW = 48
+
+// tip lays what is behind the i that was touched over the rest, under it or else above it.
+func (s *Shell) tip(parts []part, window image.Rectangle) []part {
+	i := slices.IndexFunc(parts, func(p part) bool { return p.id == "i:"+s.tipOf })
+	if s.tipOf == "" || i < 0 {
+		s.tipOf = ""
+		return parts
+	}
+	text := ""
+	for _, d := range s.Set.Defs() {
+		if d.Key == s.tipOf {
+			text = d.Tip()
+		}
+	}
+	k, u, at, edge := s.look, s.u, parts[i].r, 12*s.u
+	size, gap, pad := 25*u, 35*u, 26*u
+	left, right := float32(window.Min.X)+edge, float32(window.Max.X)-edge
+	lines := paint.Wrap(plain, size, text, min(600*u, right-left-2*pad), 12)
+	w := float32(0)
+	for _, l := range lines {
+		w = max(w, paint.Width(plain, size, l))
+	}
+	w += 2*pad + 2
+	h := gap*float32(len(lines)) + 36*u
+	x := max(min(float32(at.Min.X)+32*u-w/2, right-w), left)
+	y := float32(at.Max.Y) - 4*u
+	if y+h > float32(window.Max.Y)-edge {
+		y = max(float32(at.Min.Y)+4*u-h, float32(window.Min.Y)+edge)
+	}
+	// a touch on it only puts it away, and presses nothing under it
+	return append(parts, part{id: "tip", r: s.box(x, y, w, h), key: fmt.Sprint(text, x, y), roll: true, tap: func() {}, draw: func(c *paint.Canvas) {
+		c.Round(x, y, w, h, 22*u, k.text)
+		c.Block(plain, size, lines, x+pad, y+h/2, 0, gap, k.low)
+	}})
 }
 
 // settingRow draws one setting and answers how high it is.
@@ -273,22 +342,27 @@ func (s *Shell) settingRow(d settings.Def, x, y, w float32, row func(part, float
 	card := func(c *paint.Canvas, h float32) {
 		c.Round(x, y, w, h, 26*u, s.press_(k.card, id))
 	}
+	// the name, with what belongs to it, and the i behind it: room is what the two may take
+	mid := y + 44*u
+	if d.Help != "" {
+		mid = y + 32*u
+	} else if d.Kind == settings.Text || d.Kind == settings.Time {
+		mid = y + 48*u
+	}
+	short := func(room float32) string { return paint.Fit(plain, 28*u, d.Name, room-tipW*u) }
 	name := func(c *paint.Canvas, room float32) {
+		c.Text(plain, 28*u, short(room), x+28*u, mid, 0, k.text)
 		if d.Help != "" {
-			c.Text(plain, 28*u, paint.Fit(plain, 28*u, d.Name, room), x+28*u, y+32*u, 0, k.text)
 			c.Text(plain, 21*u, paint.Fit(plain, 21*u, d.Help, room), x+28*u, y+64*u, 0, k.dim)
-			return
 		}
-		mid := y + 44*u
-		if d.Kind == settings.Text || d.Kind == settings.Time {
-			mid = y + 48*u
-		}
-		c.Text(plain, 28*u, paint.Fit(plain, 28*u, d.Name, room), x+28*u, mid, 0, k.text)
+	}
+	about := func(room float32, slide func(hw.Phase, float32, float32)) {
+		s.info(d, x+28*u+paint.Width(plain, 28*u, short(room)), mid, slide, row)
 	}
 	key := func(more ...any) string { return fmt.Sprint(append(more, y, s.lit(id))...) }
 	switch d.Kind {
 	case settings.Note:
-		title, lines := paint.Wrap(plain, 28*u, d.Name, w-56*u, 3), paint.Wrap(plain, 22*u, d.Help, w-56*u, 9)
+		title, lines := paint.Wrap(plain, 28*u, d.Name, w-(56+tipW)*u, 3), paint.Wrap(plain, 22*u, d.Help, w-56*u, 9)
 		first, line := 38*u, 31*u
 		at := y + 34*u + float32(len(title))*first
 		h := at + float32(len(lines))*line + 14*u - y
@@ -301,6 +375,9 @@ func (s *Shell) settingRow(d settings.Def, x, y, w float32, row func(part, float
 				c.Text(plain, 22*u, t, x+28*u, at+float32(i)*line, 0, k.dim)
 			}
 		}}, 0)
+		if n := len(title); n > 0 {
+			s.info(d, x+28*u+paint.Width(plain, 28*u, title[n-1]), y+36*u+float32(n-1)*first, nil, row)
+		}
 		return h
 	case settings.Switch:
 		on := s.Set.Is(id)
@@ -317,13 +394,14 @@ func (s *Shell) settingRow(d settings.Def, x, y, w float32, row func(part, float
 				c.Disc(tx+24*u, ty+24*u, 19*u, k.text.At(.75))
 			}
 		}}, 0)
+		about(w-170*u, nil)
 		return h
 	case settings.Range:
 		v := s.Set.Num(id)
 		h := 138 * u
 		sx, sw := x+34*u, w-68*u
 		say := d.Say(v)
-		row(part{id: id, r: s.box(x, y, w, h), key: key(v), slide: func(p hw.Phase, px, _ float32) {
+		slide := func(p hw.Phase, px, _ float32) {
 			was := s.Set.Num(id)
 			to := d.At(float64((px - sx) / sw))
 			if id == "sound.level" || id == "bright.level" {
@@ -331,7 +409,8 @@ func (s *Shell) settingRow(d settings.Def, x, y, w float32, row func(part, float
 			}
 			_ = s.Set.Set(id, to)
 			s.notches(d.Along(was), d.Along(s.Set.Num(id)))
-		}, draw: func(c *paint.Canvas) {
+		}
+		row(part{id: id, r: s.box(x, y, w, h), key: key(v), slide: slide, draw: func(c *paint.Canvas) {
 			card(c, h)
 			name(c, w-230*u)
 			c.Text(bold, 28*u, say, x+w-28*u, y+44*u, 1, k.accent)
@@ -343,6 +422,7 @@ func (s *Shell) settingRow(d settings.Def, x, y, w float32, row func(part, float
 			c.Disc(sx+sw*t, ly, 21*u, ink(0xffffff))
 			c.Disc(sx+sw*t, ly, 8*u, k.accent)
 		}}, 0)
+		about(w-230*u, slide)
 		return h
 	case settings.Time:
 		v := s.Set.Num(id)
@@ -352,6 +432,7 @@ func (s *Shell) settingRow(d settings.Def, x, y, w float32, row func(part, float
 			name(c, w-360*u)
 			c.Text(bold, 28*u, clockOf(v, s.Set.Is("clock.24")), x+w-162*u, y+h/2, .5, k.accent)
 		}}, 0)
+		about(w-360*u, nil)
 		for i, icon := range []string{"minus", "plus"} {
 			bx, by := x+w-270*u+float32(i)*216*u, y+h/2
 			bid := id + icon
@@ -382,6 +463,7 @@ func (s *Shell) settingRow(d settings.Def, x, y, w float32, row func(part, float
 				name(c, w*.5)
 				c.Text(plain, 26*u, paint.Fit(plain, 26*u, told, w*.45), x+w-28*u, y+h/2, 1, k.dim)
 			}}, 0)
+			about(w*.5, nil)
 			return h
 		}
 		// Many choices are folded away behind the one that is made.
@@ -405,13 +487,15 @@ func (s *Shell) settingRow(d settings.Def, x, y, w float32, row func(part, float
 					now = "None"
 				}
 			}
+			room := max(w*.6, w-110*u-paint.Width(plain, 27*u, now)) // what a short choice leaves is the name's
 			row(part{id: id, r: s.box(x, y, w, h), key: key(now), tap: func() { s.unfold = id }, draw: func(c *paint.Canvas) {
 				card(c, h)
-				used := paint.Width(plain, 28*u, d.Name)
-				name(c, w*.6)
-				c.Text(plain, 27*u, paint.Fit(plain, 27*u, now, w-used-150*u), x+w-66*u, y+h/2, 1, k.accent)
+				used := paint.Width(plain, 28*u, short(room)) + tipW*u
+				name(c, room)
+				c.Text(plain, 27*u, paint.Fit(plain, 27*u, now, w-used-110*u), x+w-66*u, y+h/2, 1, k.accent)
 				c.Icon("down", x+w-40*u, y+h/2, 26*u, k.dim)
 			}}, 0)
+			about(room, nil)
 			return h
 		}
 		// the choices are laid in lines, as many as it takes
@@ -441,6 +525,7 @@ func (s *Shell) settingRow(d settings.Def, x, y, w float32, row func(part, float
 			whole.tap = func() { s.unfold = "" }
 		}
 		row(whole, 0)
+		about(w-60*u, nil)
 		for _, p := range chips {
 			on, cid := picked(p.Value), id+"="+p.Value
 			row(part{id: cid, r: s.box(p.x, p.y, p.w, 60*u), key: fmt.Sprint(on, y, s.lit(cid)), tap: func() {
@@ -484,6 +569,7 @@ func (s *Shell) settingRow(d settings.Def, x, y, w float32, row func(part, float
 		name(c, w*.5)
 		c.Text(plain, 26*u, paint.Fit(plain, 26*u, v, w*.42), x+w-28*u, y+h/2, 1, k.dim)
 	}}, 0)
+	about(w*.5, nil)
 	return h
 }
 
