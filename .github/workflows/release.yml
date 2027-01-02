@@ -7,7 +7,7 @@ on:
     branches: [main]
     paths: [VERSION]
   pull_request:
-    paths: [VERSION, .github/workflows/release.yml, go.mod, base/**, chips/**, "devices/*/build", "devices/*/kernel/**", "devices/*/firmware.yaml", cmd/igoresp/**, cmd/igorpack/**, android/**, homeassistant/Dockerfile, homeassistant/systems.txt, tools/apk, tools/build, tools/build-esp, tools/env.sh, tools/ffmpeg, tools/programs, tools/systems]
+    paths: [VERSION, OS, tools/os-version, .github/workflows/release.yml, go.mod, base/**, chips/**, "devices/*/build", "devices/*/kernel/**", "devices/*/firmware.yaml", cmd/igoresp/**, cmd/igorpack/**, android/**, homeassistant/Dockerfile, homeassistant/systems.txt, tools/apk, tools/build, tools/build-esp, tools/env.sh, tools/ffmpeg, tools/programs, tools/systems]
   workflow_dispatch:
 permissions:
   contents: read

@@ -13,4 +13,8 @@ echo "b 2" > $d/try; : > $d/boot-try; is "with a start-up system: that too" 1.0.
 is "a newer one is built in" 2.0.0 ""; echo "b 0" > $d/try; is "also with one on trial" 2.0.0 ""; [ ! -e $d/try ] || { echo "WRONG try left"; bad=1; }
 echo "b 0" > $d/try; rm $d/b; is "its file is gone" 1.0.0 a
 echo "a" > $d/try; is "try without a count" 1.0.0 a; : > $d/try; is "an empty try" 1.0.0 a
+# Igor OS got numbers of its own: 1.0.920 comes after 0.9.19, and after the same one with an older Igor in it.
+rm -rf $d/*; echo x > $d/b; echo 1.0.920 > $d/b.version; echo "b 0" > $d/try; is "the first Igor OS with its own number" 0.9.19 b
+echo 1.0.1000 > $d/b.version; echo "b 0" > $d/try; is "the same Igor OS, a newer Igor" 1.0.920 b
+echo 0.9.19 > $d/b.version; echo "b 0" > $d/try; is "one from before" 1.0.920 ""
 rm -r $d; [ $bad = 0 ] && echo "pick: all right"; exit $bad

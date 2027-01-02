@@ -8,6 +8,7 @@ import (
 	"crypto/rand"
 	"encoding/json"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -73,13 +74,13 @@ func TestSystemNeedsItsKey(t *testing.T) {
 		_, err := Take(bytes.NewReader(b), System, filepath.Join(t.TempDir(), "a"), h)
 		return err
 	}
-	if err := take(b, Here{Device: "x", Version: "0.9.0", Key: pub}); err != nil {
+	if err := take(b, Here{Device: "x", OS: "0.9.0", Key: pub}); err != nil {
 		t.Error(err)
 	}
-	if take(b, Here{Device: "x", Version: "0.9.0", Key: other}) == nil || take(b, Here{Device: "x", Version: "0.9.0"}) == nil {
+	if take(b, Here{Device: "x", OS: "0.9.0", Key: other}) == nil || take(b, Here{Device: "x", OS: "0.9.0"}) == nil {
 		t.Error("taken without the right key")
 	}
-	if take(b, Here{Device: "y", Version: "0.9.0", Key: pub}) == nil {
+	if take(b, Here{Device: "y", OS: "0.9.0", Key: pub}) == nil {
 		t.Error("taken for another device")
 	}
 }
@@ -94,7 +95,7 @@ func TestBothSignatures(t *testing.T) {
 		domain[0] = first
 		b := parcel(t, Manifest{Kind: System, Version: "2.0.0", Device: "a"}, map[string]string{"system.img": "x"}, key)
 		domain = was
-		if _, err := Take(bytes.NewReader(b), System, filepath.Join(t.TempDir(), "a"), Here{Device: "a", Version: "1.0", Key: pub}); err != nil {
+		if _, err := Take(bytes.NewReader(b), System, filepath.Join(t.TempDir(), "a"), Here{Device: "a", OS: "1.0", Key: pub}); err != nil {
 			t.Errorf("%q: %v", first, err)
 		}
 	}
@@ -137,5 +138,43 @@ func TestNewer(t *testing.T) {
 		if Newer(c.a, c.b) != c.want {
 			t.Errorf("Newer(%s, %s) is not %v", c.a, c.b, c.want)
 		}
+	}
+}
+
+// Igor and Igor OS are numbered apart, and every number that Igor OS gets now is taken by the devices from before.
+func TestTwoNumbers(t *testing.T) {
+	said, err := exec.Command("bash", "../../tools/os-version", "0.9.20").Output()
+	if err != nil {
+		t.Skip("no bash here:", err)
+	}
+	now := strings.TrimSpace(string(said))
+	if !version.MatchString(now) || !strings.HasSuffix(now, ".0.920") || !Newer(now, "0.99.99") {
+		t.Errorf("%s is no number for Igor OS", now)
+	}
+	here := Here{Version: "0.9.20", OS: now}
+	for _, c := range []struct {
+		kind, version string
+		ok            bool
+	}{
+		{Program, "0.9.21", true}, {Program, "0.9.20", false}, {Program, "1.0.0", true},
+		{System, now, false}, {System, "0.9.21", false}, {System, "99.0.920", true},
+	} {
+		if err := (Manifest{Kind: c.kind, Version: c.version}).Fits(here); (err == nil) != c.ok {
+			t.Errorf("%+v: %v", c, err)
+		}
+	}
+	for v, want := range map[string]string{"1.0.920": "1", "12.1.0": "12", "0.9.3": "0.9.3", "0.9.0.1": "0.9.0.1", "": ""} {
+		if got := OSName(v); got != want {
+			t.Errorf("%s is called %q", v, got)
+		}
+	}
+	base := t.TempDir()
+	_ = os.WriteFile(filepath.Join(base, "version"), []byte("0.9.3\n"), 0o600)
+	if v := OSOf(base); v != "0.9.3" {
+		t.Error("before there was a number of its own:", v)
+	}
+	_ = os.WriteFile(filepath.Join(base, "os"), []byte(now+"\n"), 0o600)
+	if v := OSOf(base); v != now {
+		t.Error(v)
 	}
 }

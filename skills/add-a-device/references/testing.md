@@ -27,7 +27,7 @@ in the house, such as an alarm, a lock or a heater.
 
 Also worth an hour:
 
-- **Add it again.** Remove it from Home Assistant, then add it in the Igor app: by the code on its screen, or a held button. Its settings
+- **Add it again.** Remove it from Home Assistant, then add it in Igor Hub: by the code on its screen, or a held button. Its settings
   stay.
 - **Move real amounts of data, both ways.** 700 KB or more, several times, compared by its sum. Pings pass on a
   radio that loses every long packet.

@@ -105,3 +105,30 @@ func TestWifiBehind(t *testing.T) {
 		}
 	}
 }
+
+// About tells Igor from the system under it, and only where there are two.
+func TestTwoVersions(t *testing.T) {
+	for _, size := range [][2]int{{1280, 800}, {800, 1280}, {480, 480}} {
+		for _, system := range []string{"", "1"} {
+			b, seen := newBench(t, size[0], size[1]), map[string]bool{}
+			b.System, b.IgorIs, b.SystemIs = system, "Up to date", "Update needed"
+			b.run(6 * time.Second)
+			b.open("about")
+			for at := 0; at < 1600; at += 100 { // down the page, as far as it goes
+				b.roll = float64(at)
+				b.run(time.Second)
+				for _, p := range b.sets.parts {
+					if p.id == "two" && !seen["two"] {
+						b.run(time.Second)
+						b.shoot("two-versions")
+					}
+					seen[p.id] = true
+				}
+			}
+			two := system != ""
+			if !seen["aboutIgor"] || seen["aboutIgor OS"] != two || seen["two"] != two {
+				t.Errorf("%v: with system %q it shows %v", size, system, seen)
+			}
+		}
+	}
+}

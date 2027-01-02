@@ -17,6 +17,7 @@ its own: it starts the device, joins the Wi-Fi, updates itself and goes back whe
 - **"Share how it went with my device"**, or somebody stops, with or without success: follow
   [sharing.md](skills/add-a-device/references/sharing.md).
 - **Bringing a report from an issue into the notes:** the last part of the same page.
+- **What the pieces are called, and their numbers:** [docs/WHATS-WHAT.md](docs/WHATS-WHAT.md). Use these names in everything people read.
 - **Changing the code:** read [docs/DESIGN.md](docs/DESIGN.md) first.
 - **Releasing a version:** follow [docs/RELEASING.md](docs/RELEASING.md).
 

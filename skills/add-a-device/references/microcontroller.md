@@ -64,7 +64,7 @@ python tools/install-esp.py wifi --port <port> --name "<network>"
 - Let the owner type the password, or name a file that holds it. Never print it, and never pass it as an argument.
 - Only 2.4 GHz networks work.
 
-Then the Igor app shows it under **New on your network**. Later versions come over Wi-Fi.
+Then Igor Hub shows it under **New on your network**. Later versions come over Wi-Fi.
 
 In `device.yaml`, `known_as: { usb: "303a:1001", chip: ESP32-S3, firmware: <how the name in its firmware begins> }` lets
 `install.py` recognize it: `python tools/install-esp.py which --port <port>` shows the names. An `install.md` makes the installer offer it, and
@@ -74,7 +74,7 @@ In `device.yaml`, `known_as: { usb: "303a:1001", chip: ESP32-S3, firmware: <how 
 under a name of its own. esptool shows the chip's own address, and Home Assistant may list another that the maker
 gave it (`espefuse summary`, `CUSTOM_MAC`), so compare both. Save the automations that name it, and tell the owner.
 Afterwards Home Assistant shows **Reconfigure**, because the old encryption key is gone: confirm it, and it sets a
-new one. Nobody has to type or look for a key. If it asks for one all the same, delete the entry and add the device in the Igor app,
+new one. Nobody has to type or look for a key. If it asks for one all the same, delete the entry and add the device in Igor Hub,
 which asks for a held button instead. If the entities of Igor do not appear after that and ESPHome Builder still lists the old name, restart
 the device once. Do not reload the entry, which brings the fault back. The old configuration in ESPHome Builder
 would write the old firmware again, so the owner should not install it.

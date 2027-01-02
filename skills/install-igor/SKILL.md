@@ -23,7 +23,7 @@ python install.py --check
 | A device's name and "It is ready" | step 3 |
 | A device's name and that it has to be unlocked | step 2 |
 | That a device on a port does not say what it is, and `--as` | Compare its picture and label with that device's page. When it is the one, add `--as <id>` |
-| That it runs Igor already | Nothing to install: updates come over Wi-Fi, from the Igor app |
+| That it runs Igor already | Nothing to install: updates come over Wi-Fi, from Igor Hub |
 | That there is no installer for it yet, or that it does not know the device | [add-a-device](../add-a-device/SKILL.md). Say plainly that nobody has run Igor on this one yet, and what that means for them |
 | That nothing is plugged in | Another cable first: many only charge. Then another port, without a hub |
 
@@ -82,7 +82,7 @@ For a device that runs another Linux already and lets them in as root over SSH. 
 
 ## 4. Home Assistant
 
-The Igor app comes first, once for the whole house: add this repository to Home Assistant's app store, install **Igor**, open it in the
+Igor Hub comes first, once for the whole house: add this repository to Home Assistant's app store, install **Igor Hub**, open it in the
 side bar. The device is under **New on your network**: choose its room, press **Add**. There is no key to type. If the device was in Home
 Assistant before, the app asks for the code on its screen, or for a button held for five seconds. Photos, calendars and the weather
 come through the app too.
@@ -90,7 +90,7 @@ come through the app too.
 Without the app it is under **Settings → Devices & services → Discovered**.
 
 If it is in neither place after two minutes, the network does not pass its name on. Have them type Home Assistant's address on the device,
-under **About**, **Home Assistant's address**. That needs the Igor app.
+under **About**, **Home Assistant's address**. That needs Igor Hub.
 
 Ask them to say the wake word. Done is when it has answered.
 

@@ -180,6 +180,8 @@ func (g *igor) houseTold(w http.ResponseWriter, r *http.Request) {
 		kin.House
 		Latest string    `json:"latest"` // the newest version there is
 		News   string    `json:"news"`   // and what it brings
+		OS     string    `json:"os"`     // the newest Igor OS there is
+		Brings bool      `json:"brings"` // and whether it has that for this device
 		Rise   time.Time `json:"rise"`
 		Set    time.Time `json:"set"`
 		Zone   string    `json:"zone"`
@@ -200,6 +202,9 @@ func (g *igor) houseTold(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 	}
 	g.renew.told(h.Latest, h.News)
+	g.renew.mu.Lock()
+	g.renew.newOS, g.renew.brings = h.OS, h.Brings
+	g.renew.mu.Unlock()
 	g.zoned(h.Zone)
 	if !h.Rise.IsZero() && !h.Set.IsZero() {
 		minute := func(t time.Time) float64 { t = t.In(time.Local); return float64(t.Hour()*60 + t.Minute()) }

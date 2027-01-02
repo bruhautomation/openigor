@@ -64,7 +64,7 @@ function reshelve() { if (!$('panels').hidden && !ed && !$('card').open) shelf()
 async function shelf() {
   ed = null; const box = $('panels'); if (!book) box.replaceChildren(el('p', { className: 'dim' }, 'Looking for panels…'));
   let r; try { r = await fetch('api/panels') } catch { r = null }
-  if (!r || !r.ok) { box.replaceChildren(el('section', { className: 'card empty' }, el('h2', {}, 'Panels are not available'), el('p', { className: 'dim' }, 'The app cannot reach Home Assistant right now.'))); return }
+  if (!r || !r.ok) { box.replaceChildren(el('section', { className: 'card empty' }, el('h2', {}, 'Panels are not available'), el('p', { className: 'dim' }, 'Igor Hub cannot reach Home Assistant right now.'))); return }
   book = await r.json(); book.by = new Map(book.things.map(t => [t.id, t]));
   const glass = devs.filter(d => d.is?.screen), of = n => book.panels.find(p => p.used.includes(n));
   box.replaceChildren(...[

@@ -1,6 +1,6 @@
 # Panels
 
-A panel is the pages of buttons, sliders and cameras for a room. It is a text, `panel.yaml`. The Igor app in Home Assistant keeps the panels and
+A panel is the pages of buttons, sliders and cameras for a room. It is a text, `panel.yaml`. Igor Hub keeps the panels and
 gives them to the screens, so they are not put on a device with `igor.py`.
 
 **The format** is in [guide.md](../../../internal/panel/guide.md), from "The layout" on: every kind of part and what it takes.
@@ -20,4 +20,4 @@ gives them to the screens, so they are not put on a device with `igor.py`.
    **Save**. The screens change within seconds, and the app can undo it.
 
 **To share one**, give its things names that anybody understands, such as `light.ceiling`, and list them in a comment at the top, so that the next person knows
-what to change. Take the picture with Go as above. One from the app shows your own home.
+what to change. Take the picture with Go as above. One from Igor Hub shows your own home.

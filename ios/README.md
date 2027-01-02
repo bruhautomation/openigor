@@ -87,7 +87,7 @@ After a restart, Guided Access has to be begun again by hand.
 - **Hiding the orange dot.** The system shows it while an app listens.
 - **Starting after a restart,** except in Single App Mode, which needs a supervised device.
 - **Stopping the charging.** Some iPads have a limit of 80% in their own settings. For others, the smart plug that the
-  Igor app in Home Assistant can set up works as on Android.
+  Igor Hub can set up works as on Android.
 - **The light sensor, the battery's voltage and temperature, the Wi-Fi's strength.** An app is not told.
 - **The device's volume, and its buttons.** Igor's volume is a share of the device's own.
 - **Turning the screen off.** It becomes black and as dark as it can be, and a touch wakes it.

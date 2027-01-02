@@ -19,7 +19,7 @@ import (
 	"github.com/bruhautomation/igor/internal/web"
 )
 
-const newsOf = "# Changes\n\n## 0.5.1\n\n### App\n\n- a\n\n## 0.5.0\n\n### App\n\n- b\n\n### Devices\n\n- c\n"
+const newsOf = "# Changes\n\n## 0.5.1\n\n### Igor Hub\n\n- a\n\n## 0.5.0\n\n### Igor Hub\n\n- b\n\n### Igor\n\n- c\n"
 
 func parcels(t *testing.T, dir string, program, system string) {
 	t.Helper()
@@ -74,6 +74,44 @@ func TestNext(t *testing.T) {
 	}
 	if v := changed("none"); v != "" {
 		t.Error(v)
+	}
+}
+
+// A device is told of a newer Igor OS, and whether this app can bring it, only where it has one.
+func TestNewerOS(t *testing.T) {
+	dir, news := t.TempDir(), filepath.Join(t.TempDir(), "news.md")
+	parcels(t, dir, "0.5.1", "2.0.501")
+	for _, text := range []string{"## 0.5.1\n\n### Igor OS 2\n\n- b\n\n## 0.4.5\n\n### Igor OS\n\n- a\n", "## 0.5.1\n\n### Igor\n\n- a\n\n## 0.4.5\n\n### Igor OS\n\n- b\n"} {
+		_ = os.WriteFile(news, []byte(text), 0o600)
+		p := &Panel{Dir: t.TempDir(), Version: "0.5.1", Programs: dir, News: news}
+		if err := p.Setup(); err != nil {
+			t.Fatal(err)
+		}
+		newest := map[bool]string{true: "2", false: "0.4.5"}[strings.Contains(text, "OS 2")]
+		for _, c := range []struct {
+			device, system string
+			can, app       bool
+			want           string
+			brings         bool
+		}{
+			{"other", "0.4.0.1", true, false, newest, false},
+			{"other", "1.0.501", true, false, map[string]string{"2": "2"}[newest], false},
+			{"other", "2.0.500", true, false, "", false}, // the same one, with another Igor in it
+			{"other", "3.0.0", true, false, "", false},
+			{"some-dot", "0.4.0", true, false, "2", true},
+			{"some-dot", "2.0.501", true, false, "", false},
+			{"other", "", true, false, "", false},     // a microcontroller, with both in one
+			{"other", "0.4.0", true, true, "", false}, // an app, in the device's own system
+			{"other", "0.4.0", false, false, "", false},
+		} {
+			s := &web.State{Version: "0.5.1", Update: web.Update{Can: c.can, App: c.app, Arch: "arm", Device: c.device, System: c.system}}
+			if v, brings := p.newerOS(s); v != c.want || brings != c.brings {
+				t.Errorf("newest %s: %+v got %q %v", newest, c, v, brings)
+			}
+		}
+		if v, _ := p.newerOS(nil); v != "" {
+			t.Error("a device that is not reached is behind")
+		}
 	}
 }
 
@@ -164,7 +202,7 @@ func TestRenew(t *testing.T) {
 // Home Assistant shows beside an update what it brings: the newest that is for the devices, in whole pieces.
 func TestTold(t *testing.T) {
 	at := filepath.Join(t.TempDir(), "news.md")
-	_ = os.WriteFile(at, []byte("# Changelog\n\n## 0.9.0\n\n### App\n\n- **Search.** It finds.\n\n## 0.8.0\n\n### App\n\n- **No.**\n\n### Devices\n\n- **Sound themes:** six.\n  More of it.\n- **"+strings.Repeat("x", 100)+"** y\n- **"+strings.Repeat("z", 160)+"** y\n\n## 0.7.0\n\n### Devices\n\n- **Old.**\n"), 0o644)
+	_ = os.WriteFile(at, []byte("# Changelog\n\n## 0.9.0\n\n### Igor Hub\n\n- **Search.** It finds.\n\n## 0.8.0\n\n### Igor Hub\n\n- **No.**\n\n### Igor\n\n- **Sound themes:** six.\n  More of it.\n- **"+strings.Repeat("x", 100)+"** y\n- **"+strings.Repeat("z", 160)+"** y\n\n## 0.7.0\n\n### Igor\n\n- **Old.**\n"), 0o644)
 	if s := told(at); s != "Sound themes. "+strings.Repeat("x", 100)+"." {
 		t.Error(s)
 	}

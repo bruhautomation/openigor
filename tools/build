@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.."; REPO=$PWD; D=${1:?device}; OUT=$(mkdir -p "${2:?out fol
 [ -f devices/$D/build ] || { echo "devices/$D describes the hardware, but nobody has made a way to install it yet: see skills/add-a-device"; exit 1; }
 PARTS=${IGOR_PARTS:-$HOME/igor-parts}/$D; WORK=${IGOR_WORK:-$HOME/igor-work}/$D; mkdir -p "$WORK"
 . tools/env.sh
-VERSION=${VERSION:-$(cat VERSION)}; CHIP=$(sed -n 's/^chip: *\([a-z0-9]*\).*/\1/p' devices/$D/device.yaml); ARCH=$(sed -n 's/^cpu: *\([a-z0-9]*\).*/\1/p' devices/$D/device.yaml)
+VERSION=${VERSION:-$(cat VERSION)}; OS=$(tools/os-version "$VERSION"); CHIP=$(sed -n 's/^chip: *\([a-z0-9]*\).*/\1/p' devices/$D/device.yaml); ARCH=$(sed -n 's/^cpu: *\([a-z0-9]*\).*/\1/p' devices/$D/device.yaml)
 export SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH:-1767225600}
 go run ./cmd/igorcheck devices/$D
 # the system: one folder with the program and everything it reads
@@ -17,7 +17,7 @@ GOARCH=$ARCH go build -trimpath -ldflags "-s -w -X main.Version=$VERSION" -o "$S
 cp base/start base/keep base/pick base/update base/alive "$S/igor/"; cp "${IGOR_UPDATE_KEY:-base/update.pub}" "$S/igor/update.pub"; cp -r base/models "$S/igor/models"; cp devices/$D/device.yaml "$S/igor/device/"; for f in devices/$D/setup chips/$CHIP/setup; do [ ! -f $f ] || { cp $f "$S/igor/device/setup"; break; }; done
 [ ! -f chips/$CHIP/bootset ] || cp base/install "$S/igor/device/install"
 [ -f "$PARTS/ffmpeg" ] && install -m 755 "$PARTS/ffmpeg" "$S/igor/ffmpeg"   # for live camera video, see tools/ffmpeg
-cp LICENSE NOTICE "$S/igor/"; echo "$VERSION" > "$S/igor/version"
+cp LICENSE NOTICE "$S/igor/"; echo "$VERSION" > "$S/igor/version"; echo "$OS" > "$S/igor/os"   # Igor's version, and that of Igor OS: see docs/RELEASING.md
 mkdir "$S/igor/licenses"; [ ! -f "$PARTS/ffmpeg.license" ] || cp "$PARTS/ffmpeg.license" "$S/igor/licenses/ffmpeg"; cp internal/paint/fonts/inter/OFL.txt "$S/igor/licenses/inter"; cp internal/surface/fonts/OFL.txt "$S/igor/licenses/barlow"; cp internal/third_party/microwakeword/LICENSE "$S/igor/licenses/microwakeword"; cp internal/third_party/aec/LICENSE* "$S/igor/licenses/"; cp internal/third_party/sendspin/LICENSE "$S/igor/licenses/sendspin-secure"
 GOARCH=$ARCH go list -deps -f '{{with .Module}}{{if .Version}}{{.Path}} {{.Dir}}{{end}}{{end}}' ./cmd/igord | sort -u | while read -r m dir; do
   for l in "$dir"/LICENSE* "$dir"/COPYING*; do [ -f "$l" ] && cp "$l" "$S/igor/licenses/${m//\//_}"; done; done || true
@@ -27,6 +27,6 @@ sudo chown -R 0:0 "$S"
 . devices/$D/build
 # The same for sending over Wi-Fi: signed, or devices do not take it. IGOR_SIGN is the file with the key.
 if [ -n "${IGOR_SIGN:-}" ] && [ -n "${PARCEL:-}" ]; then
-  go run ./cmd/igorpack -system "$D" -key "$IGOR_SIGN" -version "$VERSION" -out "$OUT/igor-$D-$VERSION.igor" "${PARCEL[@]}"
+  go run ./cmd/igorpack -system "$D" -key "$IGOR_SIGN" -version "$OS" -out "$OUT/igor-os-$D-${OS%%.*}.igor" "${PARCEL[@]}"
 fi
-echo "built $D $VERSION in $OUT:"; ls -l "$OUT"
+echo "built $D in $OUT, Igor OS ${OS%%.*} ($OS) with Igor $VERSION:"; ls -l "$OUT"

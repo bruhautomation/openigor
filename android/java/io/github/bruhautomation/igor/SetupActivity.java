@@ -106,7 +106,7 @@ public final class SetupActivity extends Activity {
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, px(52));
         p.topMargin = px(24);
         page.addView(go, p);
-        page.addView(space(text("Home Assistant finds the device by itself: Settings, Devices & services. Version " + version() + ".", 13, SOFT, false), 14, 0));
+        page.addView(space(text("Igor Hub, the Igor app in Home Assistant, finds this device by itself and sets it up. Without it: Settings, Devices & services. This is Igor for Android " + version() + ".", 13, SOFT, false), 14, 0));
 
         TextView demo = button("Try a demo without Home Assistant", false);
         demo.setOnClickListener(v -> {

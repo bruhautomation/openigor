@@ -20,10 +20,12 @@ TABLET = [('expdb', 4), ('para', 1), ('boot', 32), ('recovery', 32), ('vendor', 
 # somebody who tells what goes on.
 BEFORE = r'''#!/bin/sh
 B=/bin/busybox; $B mkdir -p /proc; $B mount -t proc proc /proc
-for m in virtio_mmio virtio_blk crc16 mbcache jbd2 ext4 loop; do $B insmod /mods/$m.ko; done
+for m in virtio_mmio virtio_blk crc16 crc32c_generic mbcache jbd2 ext4 loop; do [ ! -e /mods/$m.ko ] || $B insmod /mods/$m.ko; done
 # Waiting is for real devices.
 echo "SETTLE_AFTER=1; $($B sed -n 's/.*vm=\([^ ]*\).*/\1/p' /proc/cmdline)" >> /etc/igor/device.env 2>/dev/null; $B umount /proc
-(l=; while $B sleep 2; do
+(l=; r=; while $B sleep 2; do
+  # A new system stays only when it is back on the network. There is no radio here, so this stands for it.
+  [ -n "$r" ] || ! $B pidof igord > /dev/null || { $B ip link set lo up; $B ip route add default dev lo && r=1; }
   # Somebody puts a newer one on over the cable.
   if $B grep -q AGAIN= /etc/igor/device.env && [ -d /data/igor-app/again ] && $B pidof igord > /dev/null; then
     $B sed -i /AGAIN=/d /etc/igor/device.env; $B mount -o remount,rw /data; $B mv /data/igor-app/again /data/igor-new; STAY=1 sh /data/igor-new/takeover > /tmp/again 2>&1
@@ -227,9 +229,10 @@ def again(payload, kernel):
         new = v.d / 'data/igor-app/again'
         shutil.copytree(v.d / 'data/igor-new', new)
         (new / 'version').write_text('99.0.0\n')
+        (new / 'os').write_text('1.99.0\n')
         img = v.d / 'new.img'
         img.write_bytes(gzip.decompress((new / 'system.img.gz').read_bytes()))
-        for c in 'rm /igor/version', 'write %s /igor/version' % (new / 'version'):
+        for c in [x for f in ('version', 'os') for x in ('rm /igor/' + f, 'write %s /igor/%s' % (new / f, f))]:
             subprocess.run(['debugfs', '-w', '-R', c, str(img)], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         b = img.read_bytes()
         (new / 'system.img.gz').write_bytes(gzip.compress(b, 1))
@@ -256,7 +259,8 @@ def broken(payload, kernel):
         (s / 'igor').mkdir(parents=True)
         (s / 'igor/start').write_text('exit 0\n')
         (s / 'igor/start').chmod(0o755)
-        (s / 'igor/version').write_text((n / 'version').read_text())
+        for f in 'version', 'os':
+            (s / 'igor' / f).write_text((n / f).read_text())
         subprocess.run(['mke2fs', '-q', '-t', 'ext2', '-L', 'igor-system', '-d', str(s), str(v.d / 'bad.img'), '2M'], check=True)
         b = (v.d / 'bad.img').read_bytes()
         (n / 'system.img.gz').write_bytes(gzip.compress(b))

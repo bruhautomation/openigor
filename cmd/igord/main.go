@@ -40,6 +40,7 @@ import (
 	"github.com/bruhautomation/igor/internal/setup"
 	"github.com/bruhautomation/igor/internal/surface"
 	"github.com/bruhautomation/igor/internal/ui"
+	"github.com/bruhautomation/igor/internal/update"
 	"github.com/bruhautomation/igor/internal/voice"
 	"github.com/bruhautomation/igor/internal/web"
 )
@@ -296,6 +297,7 @@ func run(ctx context.Context, device, app, state, models, port, near, music, sim
 			g.shell.Phrase = g.ears.Phrase()
 		}
 		g.shell.Zone = time.Local
+		g.shell.System, g.shell.As = update.OSName(g.renew.os), map[string]string{"android": "Igor for Android", "ios": "Igor for iPad and iPhone"}[d.ID]
 		if in != "" && g.web.Wifi == nil {
 			_, g.shell.Behind = g.rooted()
 		}
@@ -947,8 +949,9 @@ func (g *igor) watch() {
 		facts = append(facts, [2]string{"Device", g.dev.Maker + " " + g.dev.Model})
 		if g.shell != nil {
 			paired := g.id.Paired()
+			igor, system := g.renew.stand()
 			g.post(func(s *ui.Shell) {
-				s.Address, s.NoNetwork, s.Battery, s.Facts, s.Paired = at, len(ips) == 0, bat, facts, paired
+				s.Address, s.NoNetwork, s.Battery, s.Facts, s.Paired, s.IgorIs, s.SystemIs = at, len(ips) == 0, bat, facts, paired, igor, system
 			})
 		}
 		if i%6 == 0 {

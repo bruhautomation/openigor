@@ -76,6 +76,37 @@ func Newer(a, b string) bool {
 	return false
 }
 
+// OSOf is the full number of the Igor OS whose folder is base. One from before Igor OS 1 was numbered like the Igor in it.
+func OSOf(base string) string {
+	for _, f := range []string{"os", "version"} {
+		if b, err := os.ReadFile(filepath.Join(base, f)); err == nil {
+			return strings.TrimSpace(string(b))
+		}
+	}
+	return ""
+}
+
+// OSName is an Igor OS number as people see it. The full one also says which Igor was built into it: 1.0.920 is Igor OS 1.
+// From before Igor OS 1 there are numbers such as 0.9.3, and they stay as they are.
+func OSName(v string) string {
+	if n, _, _ := strings.Cut(v, "."); n != "0" {
+		return n
+	}
+	return v
+}
+
+// Fits is whether it is newer than what is there. The two kinds are numbered apart.
+func (m Manifest) Fits(here Here) error {
+	if m.Kind == System {
+		if !Newer(m.Version, here.OS) {
+			return fmt.Errorf("Igor OS %s is no newer than what is on the device (%s)", OSName(m.Version), OSName(here.OS))
+		}
+	} else if !Newer(m.Version, here.Version) {
+		return fmt.Errorf("Igor %s is no newer than what is on the device (%s)", m.Version, here.Version)
+	}
+	return nil
+}
+
 // What a program may bring. Nothing in it is run or read by root.
 var programFile = regexp.MustCompile(`^(igord|version|models/[a-z0-9_-]+\.(json|tflite)|devices/[a-z0-9-]+/device\.yaml)$`)
 var systemFile = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]*$`)
@@ -171,7 +202,8 @@ func Write(w io.Writer, m Manifest, files map[string]string, order []string, key
 // Here is what a device can take.
 type Here struct {
 	Arch, Device string
-	Version      string // what is on it for good; nothing older or equal is taken
+	Version      string // the Igor that is on it for good; no older or equal program is taken
+	OS           string // the number of its Igor OS; no older or equal system is taken
 	Key          ed25519.PublicKey
 }
 
@@ -235,8 +267,8 @@ func Take(r io.Reader, kind, to string, here Here) (m Manifest, err error) {
 	} else if m.Arch != here.Arch {
 		return m, fmt.Errorf("the update is for another processor (%s)", m.Arch)
 	}
-	if !Newer(m.Version, here.Version) {
-		return m, fmt.Errorf("%s is no newer than what is on the device (%s)", m.Version, here.Version)
+	if err := m.Fits(here); err != nil {
+		return m, err
 	}
 	if err := os.Mkdir(to, 0o755); err != nil {
 		return m, err

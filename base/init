@@ -73,10 +73,10 @@ if grep -q igor.installed /proc/cmdline; then
   # A system that came over the network runs from a file on the settings partition. See pick.
   if [ -d /data/igor-os ]; then
     export PICK_RW="mount -o remount,rw /data" PICK_RO="mount -o remount,ro /data"
-    X=$(pick /data/igor-os "$(cat /opt/igor/version 2>/dev/null)"); [ $? = 9 ] && bootset back
+    X=$(pick /data/igor-os "$(cat /opt/igor/os 2>/dev/null || cat /opt/igor/version 2>/dev/null)"); [ $? = 9 ] && bootset back
     if [ -n "$X" ]; then
       umount /opt 2>/dev/null; modprobe -q loop
-      mount -t ext4 -o ro,noatime,loop /data/igor-os/$X /opt && [ -x /opt/igor/start ] && say "system $(cat /opt/igor/version), which came over the network" ||
+      mount -t ext4 -o ro,noatime,loop /data/igor-os/$X /opt && [ -x /opt/igor/start ] && say "Igor OS $(cat /opt/igor/os 2>/dev/null || cat /opt/igor/version), which came over the network" ||
         { say "the system that came over the network is no use"; umount /opt 2>/dev/null; mount -t ext4 -o ro,noatime $Y /opt; }
     fi
     [ -s /data/igor-os/try ] && witness &

@@ -5,7 +5,7 @@
 
 The file is what tools/build made for this device (the whole system, signed with your key), or what
 tools/programs made (the program alone). The device shows its code under Settings, About; it is asked for
-once and what it gives back is kept beside your other settings. The Igor app in Home Assistant does the same
+once and what it gives back is kept beside your other settings. Igor Hub does the same
 with a click.
 """
 import getpass, hashlib, http.client, json, pathlib, sys, time

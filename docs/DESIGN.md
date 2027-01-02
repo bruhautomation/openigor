@@ -147,7 +147,7 @@ Devices speak the protocol ESPHome devices use (the "native API"). Home Assistan
 integration then does the work. It gives us:
 
 - automatic discovery, encryption, and a suggested room. Home Assistant connects to the device, never the other way round. A device nobody
-  connects to tells the Igor app where it is, and the app sends Home Assistant there (`cmd/igord/home.go`, `internal/panel/knock.go`)
+  connects to tells Igor Hub where it is, and the app sends Home Assistant there (`cmd/igord/home.go`, `internal/panel/knock.go`)
 - voice: talking to Assist, timers, announcements, starting a conversation, and choosing wake words
 - media player, camera, sensors, switches, selects, numbers and buttons
 - update buttons with progress
@@ -174,7 +174,7 @@ ESPHome's connection doesn't carry everything. A companion app for Home Assistan
 - dashboards drawn on the server and sent to devices too weak to draw them
 - an overview of all devices: versions, health, battery wear
 
-The Igor app (`homeassistant/`) is the third of these. It lists all devices, adds new ones with their room, and
+Igor Hub (`homeassistant/`) is the third of these. It lists all devices, adds new ones with their room, and
 changes any setting on many of them at once. It finds them through Home Assistant and speaks to each device's own
 settings page, with the code the device gives to Home Assistant. Which settings are on which page, and under which heading, is in
 `internal/settings/pages.go`, for the screen, the device's own page and the app alike; the pages are in alphabetical order. It also serves the panels and has their editor.
@@ -245,10 +245,10 @@ working. This comes after the first devices work.
 
 An update is one of two kinds, so that a change to the program doesn't mean rebuilding every device:
 
-- **Program:** Igor itself, one per processor type. The Home Assistant app carries it and brings it to the devices,
-  so app and devices have one version. It takes seconds, without a restart of the device.
-- **System:** everything around it for one device: base system, kernel, firmware. It changes rarely. Images
-  to install come with each release on GitHub. The app can carry them too, for the devices named in `homeassistant/systems.txt`. What belongs to the maker or to one unit, such as Amazon's kernel and a speaker's
+- **Igor**, the program: one per processor type. Igor Hub carries it and brings it to the devices,
+  so the two have one version. It takes seconds, without a restart of the device.
+- **Igor OS**, the system: everything around it for one device: base system, kernel, firmware. It changes rarely. Images
+  to install come with each release on GitHub. Igor Hub can carry them too, for the devices named in `homeassistant/systems.txt`. What belongs to the maker or to one unit, such as Amazon's kernel and a speaker's
   tuning, is never in them: the installer takes it from the unit itself, and there it stays.
 
 On a device with a ring of lights, `base/init` shows the start from its first moment with `igorstart ring`, in the owner's color as soon as the
@@ -257,8 +257,18 @@ that is the bootloader's, which stays as it is. A maker's kernel may have a show
 for it out of the device tree (`igorstart bootimage -without`). A new start-up system is put in by the one before it, so the new one looks
 again when it is accepted (`igorstart without`): one update is enough, and the show is gone from the start after that.
 
-Nobody has to know the difference. A device shows one version, the program's, and one button brings what it needs: the system first when that is
-newer, then the program. An update is offered only when a part called Devices in the changelog is newer than the device.
+People see both, under the names in [WHATS-WHAT.md](WHATS-WHAT.md), and use those names everywhere: a current Igor on an old Igor OS lacks what needs the newer one.
+A microcontroller has both in one piece, and the apps run on the device's own system: those show one version.
+
+One button brings what a device needs: Igor OS first when Igor Hub has a newer one, then Igor. The changelog decides what counts as newer. A device is
+offered Igor only when a version with a part **Igor** is newer than what it has. When the changelog has a newer **Igor OS** than the device and Igor Hub has none to
+bring, it says so.
+
+**Two numbers.** `VERSION` is the release: Igor Hub, Igor and the apps, which are built from one commit and belong together. `OS` is Igor OS, a whole number that goes up
+when Igor OS changes. On a device, `/opt/igor/version` is the Igor that came with Igor OS, and `/opt/igor/os` the number of Igor OS. Programs are compared with the first and
+systems with the second. The number in files is longer, `1.0.920` for Igor OS 1 with Igor 0.9.20 in it (`tools/os-version`), because devices from before take no
+number without dots, and because an installation over the cable with a newer Igor in the same Igor OS has to count as newer. Devices without `/opt/igor/os` are from
+before Igor OS 1 and had one number for both, which is lower than all of these.
 
 Rules:
 

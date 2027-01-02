@@ -73,7 +73,7 @@ No Igor account. No ads. No analytics. No tracking. The app talks to your Home A
 
 BEFORE YOU INSTALL
 • You need your own Home Assistant on the same network. To look around first, there is a demo with a made-up house
-• Room pages, photos and managing devices together need Home Assistant OS or Supervised, with the free Igor app installed there
+• Room pages, photos and managing devices together need Home Assistant OS or Supervised, with the free Igor Hub app installed there
 • Voice needs a working voice assistant in Home Assistant. Where speech is processed depends on the one you choose
 • Igor listens, plays and takes calls while it is open on the screen. For a wall, use Guided Access to keep it there
 

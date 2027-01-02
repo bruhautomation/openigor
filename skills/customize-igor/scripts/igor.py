@@ -91,7 +91,7 @@ class Device:
             if e.code == 401:
                 raise Stop(f'{self.at} wants the code again: igor.py login {self.at}') from None
             if e.code == 404 and path.startswith('/api/own'):
-                raise Stop('The Igor on this device is too old for faces and themes of your own, or it has no screen. Update it in the Igor app first.') from None
+                raise Stop('The Igor on this device is too old for faces and themes of your own, or it has no screen. Update it in Igor Hub first.') from None
             raise Stop(f'The device said: {said or e.code}') from None
         except OSError as e:
             raise Stop(f'{self.at} does not answer ({getattr(e, "reason", e)}). Is it on, and is this computer in the same network?') from None
@@ -218,7 +218,7 @@ def put(a, use=False):
     p = folder(a.folder)
     k = kind_of(p)
     if k == 'panel':
-        print(f'''A panel belongs to the Igor app in Home Assistant, and not to one device.
+        print(f'''A panel belongs to Igor Hub, and not to one device.
 Open Igor > Panels, select a panel or make a new one, open "Edit as text", and put in all of
   {p / 'panel.yaml'}
 with the names of things changed to your own. The app shows it before it is saved, and can undo it.''')
@@ -304,7 +304,7 @@ def picture(a):
         if not shutil.which('go'):
             raise Stop({'face': 'Sign in to a device, and it draws the picture: igor.py login <address>. Without one this needs Go (https://go.dev/dl/).',
                         'sounds': 'Their picture needs Go (https://go.dev/dl/). A screenshot of them in any sound program does as well.',
-                        'panel': 'Its picture with a made-up home needs Go (https://go.dev/dl/). Without it, take one in the Igor app, and look that no name of your home is on it.'}
+                        'panel': 'Its picture with a made-up home needs Go (https://go.dev/dl/). Without it, take one in Igor Hub, and look that no name of your home is on it.'}
                        .get(k, 'Sign in to a device first: igor.py login <address>'))
         cmd = ['go', 'run', './cmd/igorface', '-o', str(out.resolve()), '-at', a.at, '-size', f'{w}x{h}', '-page', str(a.page)] + (['-show', a.show] if a.show else []) + [str(p)]
         r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)

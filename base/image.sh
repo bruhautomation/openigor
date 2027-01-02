@@ -17,7 +17,7 @@ systemimage() { rm -f "$1"; mke2fs -q -t ext2 -b 1024 -I 256 -m 0 -L "${SYSTEM_L
 # payload <out.tar.gz> <initrd> <system.img>   what the installer sends to a device, see base/takeover
 payload() {
   local W=$WORK/payload; rm -rf "$WORK/payload"; mkdir "$W"
-  cp "$2" "$W/initrd"; gzip -9nc "$3" > "$W/system.img.gz"; sha256sum < "$3" > "$W/system.img.sum"; echo "$VERSION" > "$W/version"
+  cp "$2" "$W/initrd"; gzip -9nc "$3" > "$W/system.img.gz"; sha256sum < "$3" > "$W/system.img.sum"; echo "$VERSION" > "$W/version"; echo "$OS" > "$W/os"
   cp base/takeover chips/$CHIP/bootset "$W/"; [ ! -f chips/$CHIP/chip ] || cp chips/$CHIP/chip "$W/"
   [ ! -f "$OUT/kernel" ] || cp "$OUT/kernel" "$W/"
   cp "$WORK/igorstart" "$WORK/device.env" "$W/"; tar xOf "$WORK/tools.tar" bin/busybox.static > "$W/busybox"; chmod 755 "$W/busybox" "$W/igorstart"

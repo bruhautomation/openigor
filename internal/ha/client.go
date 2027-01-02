@@ -29,7 +29,7 @@ type access struct {
 	URL      string `json:"url"`
 	ClientID string `json:"client_id"`
 	Refresh  string `json:"refresh_token"`
-	Key      string `json:"key,omitempty"` // instead of a sign-in: what the Igor app lets this device in with
+	Key      string `json:"key,omitempty"` // instead of a sign-in: what Igor Hub lets this device in with
 }
 
 // Client is the signed-in line. It keeps itself connected.
@@ -117,7 +117,7 @@ func (c *Client) SignIn(base, clientID, code string) error {
 	return nil
 }
 
-// Given is the Igor app saying that it passes on what the device asks Home Assistant, so that nobody has to
+// Given is Igor Hub saying that it passes on what the device asks Home Assistant, so that nobody has to
 // sign it in. A sign-in somebody made is kept. An empty key takes back what was given.
 func (c *Client) Given(base, key string) error {
 	c.mu.Lock()
@@ -404,7 +404,7 @@ func (c *Client) Full(u string) string {
 	return c.acc.URL + u
 }
 
-// Through says whether the Igor app passes everything on, and nobody signed this device in.
+// Through says whether Igor Hub passes everything on, and nobody signed this device in.
 func (c *Client) Through() bool { c.mu.Lock(); defer c.mu.Unlock(); return c.acc.Key != "" }
 
 // Hour and Day are pieces of a forecast.

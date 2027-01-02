@@ -16,7 +16,7 @@ import (
 	"github.com/bruhautomation/igor/internal/ui"
 )
 
-// paged is the Igor app as the one that serves this screen's panel: where, and what lets it in there.
+// paged is Igor Hub as the one that serves this screen's panel: where, and what lets it in there.
 type paged struct {
 	At  string `json:"at"`
 	Key string `json:"key"`

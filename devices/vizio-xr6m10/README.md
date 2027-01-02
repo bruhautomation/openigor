@@ -41,7 +41,7 @@ There are no ready files to download yet. Somebody comfortable with a terminal c
    Always write both: they belong together.
 5. Restart. The clock appears after about 25 seconds.
 
-After that, updates come over Wi-Fi: the program from the Home Assistant app, and a whole system as the `.igor` file
+After that, updates come over Wi-Fi: Igor from Igor Hub, and Igor OS as the `.igor` file
 that `tools/build` makes, signed with your own key (`IGOR_SIGN`), whose public half goes in `base/update.pub`.
 Over USB it is one step as well, and settings are kept: `python devices/vizio-xr6m10/flash.py <serial> out`.
 

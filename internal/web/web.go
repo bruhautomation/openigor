@@ -42,7 +42,7 @@ type Server struct {
 	Version string
 	Up      func() bool   // Home Assistant is there
 	House   func() string // the address signed in to, or ""
-	Through func() bool   // the Igor app passes on what is asked of it, and nobody has to sign in
+	Through func() bool   // Igor Hub passes on what is asked of it, and nobody has to sign in
 	SignIn  func(base, clientID, code string) error
 	Forget  func() error                                  // lets go of Home Assistant, so that it can be added again
 	Again   func()                                        // starts the device again
@@ -205,7 +205,7 @@ type State struct {
 	Groups  []Group              `json:"groups"`
 	Late    *int                 `json:"late,omitempty"`  // how often sound came too late, where that is known
 	Alone   bool                 `json:"alone,omitempty"` // it has no use for a sign-in to Home Assistant
-	Through bool                 `json:"through"`         // the Igor app passes on what it asks Home Assistant
+	Through bool                 `json:"through"`         // Igor Hub passes on what it asks Home Assistant
 	Words   map[string]string    `json:"words"`           // wake words that were taken in, and their versions; null when it takes none
 	Sounds  map[string]string    `json:"sounds"`          // the same for sounds, and their names
 	Faces   map[string]face.Item `json:"faces,omitempty"` // faces and themes of the owner's own, by their ids
@@ -250,7 +250,7 @@ type Dark struct {
 type Update struct {
 	Arch   string `json:"arch,omitempty"`   // the kind of processor its programs are for
 	Device string `json:"device,omitempty"` // the kind of device, for a system of its own
-	System string `json:"system"`           // the version of what is under the program
+	System string `json:"system"`           // the version of what is under the program; "" where that is no system of Igor's own
 	Can    bool   `json:"can"`              // it takes them over the network
 	App    bool   `json:"app,omitempty"`    // it comes with an app of the device's own system, and so do new versions
 	Wants  bool   `json:"wants,omitempty"`  // somebody pressed Install in Home Assistant

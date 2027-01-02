@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"github.com/bruhautomation/igor/internal/kin"
+	"github.com/bruhautomation/igor/internal/update"
 	"github.com/bruhautomation/igor/internal/web"
 )
 
@@ -27,7 +28,9 @@ import (
 type house struct {
 	kin.House
 	Latest string    `json:"latest,omitempty"`
-	News   string    `json:"news,omitempty"` // what that brings
+	News   string    `json:"news,omitempty"`   // what that brings
+	OS     string    `json:"os,omitempty"`     // the newest Igor OS there is
+	Brings bool      `json:"brings,omitempty"` // and whether this app has it for the device
 	Rise   time.Time `json:"rise,omitzero"`
 	Set    time.Time `json:"set,omitzero"`
 	Zone   string    `json:"zone,omitempty"`
@@ -115,6 +118,11 @@ func (p *Panel) round(ctx context.Context) {
 		if more {
 			to.Latest, to.News = p.Version, p.brings
 		}
+		if v, brings := p.newerOS(s); v != "" {
+			to.OS, to.Brings = v, brings
+		} else if s.Update.System != "" {
+			to.OS = update.OSName(s.Update.System)
+		}
 		to.Peers = []kin.Peer{}
 		for _, q := range peers {
 			if q.ID != s.Node {
@@ -165,6 +173,12 @@ func (p *Panel) fresh(o *one) {
 	if n, ok := p.next(o.Is); ok {
 		o.Newer = n.Version
 	}
+	if o.Is != nil && o.Is.Update.Can {
+		n, _ := p.program(o.Is)
+		o.Igor = n.Version
+	}
+	v, brings := p.newerOS(o.Is)
+	o.OS, o.Behind = v, v != "" && !brings
 	p.mu.Lock()
 	o.Going = p.going[o.ID]
 	p.mu.Unlock()

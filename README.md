@@ -50,13 +50,24 @@ It says which device it found and asks before it goes on.
 
 </details>
 
-**2. Add the app to Home Assistant.** Add this repository, install **Igor** from the app store, and select **Start**. It puts **Igor** in the sidebar.
+**2. Add Igor Hub to Home Assistant.** Add this repository, install **Igor Hub** from the app store, and select **Start**. It appears in the sidebar.
 
 [![Add this repository to Home Assistant](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fbruhautomation%2Figor)
 
-**3. Add the device.** Open **Igor**, choose the device's room under **New on your network**, and select **Add**. Then say *"Hey Igor, turn on the kitchen lights"*.
+**3. Add the device.** Open **Igor Hub**, choose the device's room under **New on your network**, and select **Add**. Then say *"Hey Igor, turn on the kitchen lights"*.
 
 The [Quick Start](https://www.bruhautomation.com/igor/quickstart/) has every step, with pictures.
+
+### What's what
+
+| | |
+|---|---|
+| **Igor Hub** | The app in Home Assistant that adds, sets up and updates your devices |
+| **Igor** | What runs on a device: voice, screen, intercom |
+| **Igor OS** | The system under Igor, made for each model. It has a number of its own |
+| **Igor for Android**, **Igor for iPad and iPhone** | Igor as an app that leaves the device's system as it is |
+
+[What's what](docs/WHATS-WHAT.md) has a picture of how they fit together, and explains the version numbers.
 
 ## Devices
 
@@ -165,7 +176,7 @@ Each device's page says what was tested on it and what was not. Not there yet:
 
 - Bluetooth on the Echo Show 8
 - Installers for the Vizio, the Lenovo and the Echo Dot of the 3rd generation
-- The iPad and iPhone app in the App Store. [You sign it yourself](https://www.bruhautomation.com/igor/tablet-apps/#install-on-an-ipad-or-iphone) for now
+- Igor for iPad and iPhone in the App Store. [You sign it yourself](https://www.bruhautomation.com/igor/tablet-apps/#install-on-an-ipad-or-iphone) for now
 
 Something does not work? See [Troubleshooting](https://www.bruhautomation.com/igor/reference/#troubleshooting), or [open an issue](https://github.com/bruhautomation/igor/issues).
 
@@ -244,10 +255,10 @@ Igor is written in Go. Each device is a folder with what is special about it, an
 | `internal/ui`, `surface`, `paint` | The screens |
 | `internal/voice`, `audio` | Listening and sound |
 | `internal/ha`, `cast`, `web`, `kin` | Home Assistant, getting the panels, the web page, the other devices |
-| `cmd/igorpanel`, `internal/panel`, `pages`, `homeassistant` | The Home Assistant app, with the panels and their editor |
+| `cmd/igorpanel`, `internal/panel`, `pages`, `homeassistant` | Igor Hub, with the panels and their editor |
 | `internal/update`, `cmd/igorpack` | New versions over the network |
-| `android` | The app for Android tablets and phones: Android does the hardware |
-| `ios` | The app for iPad and iPhone: the program is a library in it |
+| `android` | Igor for Android: Android does the hardware |
+| `ios` | Igor for iPad and iPhone: the program is a library in it |
 | `devices`, `chips` | What is known of each device and chip, and what they need to start |
 | `base` | The small system around the program: it starts the device, updates it, and goes back. `base/esp` is Igor as firmware, for devices that are no computers |
 | `install.py`, `tools` | The installer, and what builds the images |

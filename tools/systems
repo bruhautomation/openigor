@@ -1,5 +1,5 @@
 #!/bin/bash
-# Gets the systems that the Igor app in Home Assistant brings to devices over Wi-Fi, one for each kind of device:
+# Gets the systems that Igor Hub brings to devices over Wi-Fi, one for each kind of device:
 #   tools/systems <out folder> [list]
 # The list names the file of each and its sum. The devices take only what is signed, see docs/DESIGN.md.
 set -euo pipefail

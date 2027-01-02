@@ -44,7 +44,7 @@ A device with a PIN still asks for it after a restart, before any app may start.
 **Android lets no app stop or limit charging.** Only Android itself or the maker can: look in Android's battery
 settings for a charge limit, and use that if there is one.
 
-For a device that is always plugged in and has none, use a smart plug. The Igor app in Home Assistant makes
+For a device that is always plugged in and has none, use a smart plug. Igor Hub makes
 the automation: choose the device, open **Battery**, and choose the plug its charger is in. It turns the plug on
 below 40% and off above 80%, or at levels you choose. When the device says nothing for ten minutes, the plug is
 turned on, so that it does not run empty.

@@ -8,7 +8,7 @@ import (
 	"net/http"
 )
 
-// Knock is a device saying to the Igor app where it is, when nobody connects to it.
+// Knock is a device saying to Igor Hub where it is, when nobody connects to it.
 type Knock struct {
 	MAC     string `json:"mac"`
 	Name    string `json:"name"`

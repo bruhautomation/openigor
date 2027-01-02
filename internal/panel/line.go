@@ -197,7 +197,7 @@ func (p *Panel) pass(h House, w http.ResponseWriter, r *http.Request) {
 		own := p.nodes[node]
 		p.mu.Unlock()
 		if !may(q, own) {
-			if say(map[string]any{"id": q["id"], "type": "result", "success": false, "error": map[string]string{"code": "unauthorized", "message": "the Igor app does not pass that on"}}) != nil {
+			if say(map[string]any{"id": q["id"], "type": "result", "success": false, "error": map[string]string{"code": "unauthorized", "message": "Igor Hub does not pass that on"}}) != nil {
 				return
 			}
 			continue

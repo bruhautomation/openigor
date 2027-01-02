@@ -31,7 +31,7 @@ igor.py login <address> --code <code>
 igor.py list
 ```
 
-The sign-in is kept in the person's own folder, not in the repository. A device that says it is too old for this is updated in the Igor app first:
+The sign-in is kept in the person's own folder, not in the repository. A device that says it is too old for this is updated in Igor Hub first:
 it needs 0.9.16. To only make something, no device is needed: with Go installed, `igor.py picture` draws on this computer.
 
 ## 2. From the gallery

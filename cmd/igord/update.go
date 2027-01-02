@@ -28,12 +28,15 @@ import (
 type renewal struct {
 	base string // the folder of the system
 	in   string // where a parcel is left; "" where nobody would pick it up
-	is   string // the version of the system
+	is   string // the Igor that came with Igor OS, which is there for good
+	os   string // the number of that Igor OS; "" in an app and in the simulator
 	app  bool   // it comes with an app, and new versions do too
 	id   string // the kind of device
 
 	mu     sync.Mutex
-	latest string // the newest there is, as the panel says
+	latest string // the newest Igor there is, as Igor Hub says
+	newOS  string // and the newest Igor OS
+	brings bool   // Igor Hub has that one for this device
 	news   string // what it brings
 	wants  bool   // Home Assistant's Install was pressed: the panel brings it
 	since  time.Time
@@ -52,7 +55,7 @@ func take(parcel, kind, to, device string) error {
 	if err != nil {
 		return err
 	}
-	h := update.Here{Arch: runtime.GOARCH, Device: f.ID, Version: strings.TrimSpace(string(b))}
+	h := update.Here{Arch: runtime.GOARCH, Device: f.ID, Version: strings.TrimSpace(string(b)), OS: update.OSOf(base)}
 	if h.Key, err = update.PublicKey(filepath.Join(base, "update.pub")); err != nil && kind == update.System {
 		return errors.New("this device has no key to check a system with")
 	}
@@ -73,6 +76,9 @@ func (g *igor) renewals(base, in, id string) {
 	r.base, r.in, r.id, r.is, r.app = base, in, id, Version, g.dev.Host != nil
 	if b, err := os.ReadFile(filepath.Join(base, "version")); err == nil {
 		r.is = strings.TrimSpace(string(b))
+		if !r.app {
+			r.os = update.OSOf(base)
+		}
 	}
 	if in != "" {
 		// So that root knows which one is at work.
@@ -84,7 +90,7 @@ func (g *igor) renewals(base, in, id string) {
 func (r *renewal) state() web.Update {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	u := web.Update{Arch: runtime.GOARCH, Device: r.id, System: r.is, Can: r.in != "", App: r.app, Wants: r.wants && time.Since(r.since) < 10*time.Minute}
+	u := web.Update{Arch: runtime.GOARCH, Device: r.id, System: r.os, Can: r.in != "", App: r.app, Wants: r.wants && time.Since(r.since) < 10*time.Minute}
 	if r.in != "" {
 		b, _ := os.ReadFile(filepath.Join(r.in, "said"))
 		u.Said = strings.TrimSpace(string(b))
@@ -92,14 +98,39 @@ func (r *renewal) state() web.Update {
 	return u
 }
 
+// stand is how Igor and Igor OS are, as far as Igor Hub has said.
+func (r *renewal) stand() (igor, system string) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.latest == "" || r.in == "" { // an app is updated by its own store
+		return "", ""
+	}
+	igor, system = "Up to date", "Up to date"
+	if update.Newer(r.latest, Version) {
+		igor = "Update ready"
+	}
+	switch {
+	case r.newOS == "": // one from before it was said
+		system = ""
+	case r.brings:
+		system = "Update ready"
+	case update.Newer(r.newOS, r.os):
+		system = "Update needed"
+	}
+	return igor, system
+}
+
 // told is the panel saying what the newest version is.
 func (r *renewal) told(latest, news string) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	if latest == "" || r.show == nil {
+	if latest == "" {
 		return
 	}
 	r.latest, r.news = latest, news
+	if r.show == nil {
+		return
+	}
 	if !update.Newer(latest, Version) || r.in == "" {
 		latest, news = Version, ""
 	}
@@ -180,8 +211,8 @@ func (g *igor) receive(w http.ResponseWriter, q *http.Request) {
 		no(http.StatusBadRequest, err.Error())
 		return
 	}
-	if !update.Newer(m.Version, r.is) {
-		no(http.StatusBadRequest, fmt.Sprintf("%s is no newer than what is on it (%s).", m.Version, r.is))
+	if err := m.Fits(update.Here{Version: r.is, OS: r.os}); err != nil {
+		no(http.StatusBadRequest, err.Error()+".")
 		return
 	}
 	_ = g.set.Save()

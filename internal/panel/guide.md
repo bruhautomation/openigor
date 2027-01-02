@@ -1,7 +1,7 @@
 # Managing Igor from another app
 
-Igor's app answers other apps on Home Assistant's own app network, at port 8097. Every request carries
-`Authorization: Bearer <key>`; the key is the app's option `brain_key`, which the Supervisor shows to apps
+Igor Hub answers other apps on Home Assistant's own app network, at port 8097. Every request carries
+`Authorization: Bearer <key>`; the key is its option `brain_key`, which the Supervisor shows to apps
 that may manage others. Bodies and answers are JSON. A refusal is `{"error": "a sentence"}`.
 
 ## Devices
@@ -12,7 +12,7 @@ that may manage others. Bodies and answers are JSON. A refusal is `{"error": "a 
 - `GET /api/house`, `POST /api/house` `{"set": {"<setting>": value}}`: the house settings, how the owner wants every device to be; `null` lets one go. They change no device by themselves: the page marks those that differ. Use `apply` to bring one back.
 - `POST /api/name/{id}` `{"name": "Kitchen", "room": "<area id>"}`: its name and room.
 - `POST /api/find/{id}`: it chimes or lights up, to tell which one it is.
-- `POST /api/update/{id}`: brings it the version of the app. It goes on when you stop waiting.
+- `POST /api/update/{id}`: brings it the newest Igor, and Igor OS where there is one to bring. It goes on when you stop waiting.
 - `GET /api/screen/{id}`: a PNG of what its screen shows.
 - `GET /api/new`, `POST /api/add` `{"id": "…", "room": "<area id>"}`: devices waiting to be added. 423 with `{"needs": "code"}` means that it belonged to a Home Assistant before: send the access code on its screen as `code` too. With `{"needs": "button"}` somebody holds a button on it for 5 seconds; follow `GET /api/mine/<id>` until `state` is `done`, then send `"held": true`.
 

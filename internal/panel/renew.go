@@ -17,8 +17,15 @@ import (
 	"github.com/bruhautomation/igor/internal/web"
 )
 
-// A device has one version. What it needs to get to the newest one is the panel's business: usually Igor alone,
-// and now and then the system under it as well, which comes first and brings an Igor of its own.
+// On a device are two things with a number each: Igor, and Igor OS under it. What it needs to get to the newest ones is
+// the panel's business: usually Igor alone, and now and then Igor OS as well, which comes first and brings an Igor of its
+// own. Where the app has no newer Igor OS to bring, it says that there is one.
+
+// The parts of the changelog that are about what runs on a device.
+const (
+	igorPart = "### Igor"
+	osPart   = "### Igor OS" // and its number, from Igor OS 1 on
+)
 
 // leg is one parcel on the way to the newest version.
 type leg struct {
@@ -39,7 +46,7 @@ const (
 	most    = 3               // parcels for one wish: one that does not run is not sent for ever
 )
 
-// changed is the newest version that has something new for the devices. One that is about the app alone is not
+// changed is the newest version that has something new for Igor on the devices. One that is about the app alone is not
 // offered to them.
 func changed(news string) string {
 	b, _ := os.ReadFile(news)
@@ -48,7 +55,24 @@ func changed(news string) string {
 		l = strings.TrimRight(l, "\r\n")
 		if n, ok := strings.CutPrefix(l, "## "); ok {
 			v = n
-		} else if l == "### Devices" && v != "" {
+		} else if l == igorPart && v != "" {
+			return v
+		}
+	}
+	return ""
+}
+
+// newestOS is the newest Igor OS in the changelog. Before Igor OS 1 it had the number of the version it came with.
+func newestOS(news string) string {
+	b, _ := os.ReadFile(news)
+	v := ""
+	for l := range strings.Lines(string(b)) {
+		l = strings.TrimRight(l, "\r\n")
+		if n, ok := strings.CutPrefix(l, "## "); ok {
+			v = n
+		} else if n, ok := strings.CutPrefix(l, osPart+" "); ok {
+			return n
+		} else if l == osPart {
 			return v
 		}
 	}
@@ -68,7 +92,7 @@ func told(news string) string {
 			if in {
 				return out
 			}
-			in = l == "### Devices"
+			in = l == igorPart
 		case in && strings.HasPrefix(l, "- **"):
 			head, _, ok := strings.Cut(l[len("- **"):], "**")
 			if head = strings.TrimRight(strings.TrimSpace(head), ".:") + "."; !ok {
@@ -109,11 +133,30 @@ func (p *Panel) next(s *web.State) (leg, bool) {
 			}
 		}
 	}
+	return p.program(s)
+}
+
+// program is the newer Igor for a device.
+func (p *Panel) program(s *web.State) (leg, bool) {
 	at := p.parcel(update.Program, s.Update.Arch)
 	if at == "" || !update.Newer(p.Version, s.Version) || p.changed != "" && !update.Newer(p.changed, s.Version) {
 		return leg{}, false
 	}
 	return leg{update.Program, p.Version, at}, true
+}
+
+// newerOS is the newest Igor OS there is for a device that has an older one, and whether this app can bring it one.
+func (p *Panel) newerOS(s *web.State) (v string, brings bool) {
+	if s == nil || !s.Update.Can || s.Update.App || s.Update.System == "" {
+		return "", false
+	}
+	if n, ok := p.next(s); ok && n.Kind == update.System {
+		return update.OSName(n.Version), true
+	}
+	if update.Newer(p.newOS, s.Update.System) {
+		return p.newOS, false
+	}
+	return "", false
 }
 
 // bring sends a device the next parcel.

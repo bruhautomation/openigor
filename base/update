@@ -11,7 +11,8 @@ tell() { echo "$*" > $IN/said.new && chmod 644 $IN/said.new && mv $IN/said.new $
 rw() { i=0; until mkdir $LOCK 2>/dev/null; do i=$((i+1)); [ $i -gt 60 ] && break; sleep 1; done; [ -n "$KEEP_DIR" ] || mount -o remount,rw /data; }
 ro() { sync; [ -n "$KEEP_DIR" ] || mount -o remount,ro /data; rmdir $LOCK 2>/dev/null; }
 if [ -n "$KEEP_DIR" ]; then export PICK_RW=true PICK_RO=true; else export PICK_RW="mount -o remount,rw /data" PICK_RO="mount -o remount,ro /data"; fi
-builtin=$(cat $O/version)
+builtin=$(cat $O/version); os=$(cat $O/os 2>/dev/null || echo $builtin)     # the Igor that came with Igor OS, and the number of that itself
+named() { case $1 in 0.*) echo "Igor OS $1";; *) echo "Igor OS ${1%%.*}";; esac; }     # as people see it
 seen() { [ -d $A ] || return 1; grep -q " $SEEN " /proc/mounts && return 0; mkdir -p $SEEN && mount -o bind $A $SEEN; }   # /data itself may be closed to the program
 clean() { rm -f /run/igor-in/parcel /run/igor-in/ask; }
 drop() { rm -rf "/data/igor-app/${1:?}" "/data/igor-app/${1:?}.version"; }     # one of the programs that came later
@@ -56,7 +57,7 @@ watch() {
   trial=; [ -f $O/device/install ] && sh $O/device/install trial && trial=1
   # One that was given up: say so, until something newer runs.
   F=$(cat /data/igor-os/failed 2>/dev/null)
-  [ -n "$trial" ] || [ -z "$F" ] || [ "$(printf '%s\n%s\n' "$F" "$builtin" | sort -V | tail -1)" = "$builtin" ] || tell "failed $F did not run here, so the version before is back"
+  [ -n "$trial" ] || [ -z "$F" ] || [ "$(printf '%s\n%s\n' "$F" "$os" | sort -V | tail -1)" = "$os" ] || tell "failed $(named "$F") did not run here, so the version before is back"
   while sleep 2; do
     now=$(cut -d. -f1 /proc/uptime)
     p=$(pidof igord); [ "$p" = "$last" ] || { last=$p; since=$now; }
@@ -76,7 +77,7 @@ watch() {
           tell "done $(cat $A/$X.version)"
         else restart; fi    # something else runs: the next start decides
       fi
-      [ -n "$trial" ] && { rw; sh $O/device/install good; ro; trial=; tell "done $builtin"; }
+      [ -n "$trial" ] && { rw; sh $O/device/install good; ro; trial=; tell "done $os"; }
       begun=
     elif [ $((now - begun)) -ge 240 ]; then
       say "the new version does not do its work"; begun=

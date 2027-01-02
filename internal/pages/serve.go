@@ -287,12 +287,12 @@ func (s *session) fresh(ctx context.Context) error {
 	b.mu.Unlock()
 	var is *made
 	if k == nil {
-		about["problem"] = "Choose this screen's panel in the Igor app"
+		about["problem"] = "Choose this screen's panel in Igor Hub"
 	} else if b.l.known() {
 		var err error
 		if is, err = b.made(k, s.old); err != nil {
 			slog.Error("A panel cannot be shown", "device", s.device, "why", err)
-			about["problem"] = "This screen's panel cannot be shown. Look at it in the Igor app"
+			about["problem"] = "This screen's panel cannot be shown. Look at it in Igor Hub"
 		}
 	} else if s.is != nil {
 		is = s.is

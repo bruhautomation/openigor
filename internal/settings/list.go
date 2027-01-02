@@ -41,7 +41,7 @@ type Def struct {
 	// When hides it unless another setting has one of these values: "key=a|b"; "key=*" is any but none.
 	When string
 	// Needs is hardware without which it makes no sense: screen, light, motion, mic, mics (several that it can tell apart), speaker, buzzer,
-	// ring, camera, near, and app: a device that can look for the Igor app, guest: a system of its own that this program is a guest of, also by its name: android, ios. "a|b" is one of them, "a&b" both.
+	// ring, camera, near, and app: a device that can look for Igor Hub, guest: a system of its own that this program is a guest of, also by its name: android, ios. "a|b" is one of them, "a&b" both.
 	Needs string
 	// Acts makes its options everything a swipe or a button can do on this device.
 	Acts bool
@@ -346,7 +346,7 @@ var List = []Def{
 	{Key: "battery.warm", Group: "battery", Name: "Pause charging above", Help: "The device's own safety limits always hold", Kind: Range, Default: 38., Min: 30, Max: 45, Step: 1, Unit: "°C", Needs: "charge", Uses: "battery"},
 	{Key: "battery.save", Group: "battery", Name: "Save power when unplugged and low", Help: "A darker screen below 20%", Kind: Switch, Default: true, Needs: "battery&screen", Uses: "battery"},
 
-	{Key: "battery.plug", Group: "battery", Name: "This device charges as its own system decides", Help: "Neither Android nor iPadOS and iOS let an app stop the charging. If this device is always plugged in, a smart plug can hold the battery between two levels: the Igor app in Home Assistant sets that up.", Kind: Note, Default: "", Needs: "battery&guest"},
+	{Key: "battery.plug", Group: "battery", Name: "This device charges as its own system decides", Help: "Neither Android nor iPadOS and iOS let an app stop the charging. If this device is always plugged in, a smart plug can hold the battery between two levels: Igor Hub sets that up.", Kind: Note, Default: "", Needs: "battery&guest"},
 
 	{Key: "app.boot", Group: "app", Name: "Start after a restart", Kind: Switch, Default: true, Needs: "android"},
 	{Key: "app.front", Group: "app", Name: "Stay in front", Help: "For a device on the wall that does nothing else", Kind: Switch, Default: false, HA: true, Needs: "android&screen"},

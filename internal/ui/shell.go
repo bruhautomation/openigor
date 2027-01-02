@@ -67,7 +67,11 @@ type Model struct {
 	Senses    []hw.Sense  // what it measures, while somebody looks at that
 	Wifi      *setup.Wifi // the network it is in, while somebody looks at that; nil until it is known
 	Rooms     []string    // Home Assistant's, while somebody chooses one
-	Behind    bool        // its system is from before the network could be changed in the settings
+	As        string      // what Igor is called here, where it is an app: Igor for Android
+	System    string      // the number of its Igor OS; "" where there is none
+	IgorIs    string      // whether Igor is up to date, in words; "" while nobody has said
+	SystemIs  string      // and Igor OS
+	Behind    bool        // that is from before the network could be changed in the settings
 }
 
 // Do is what the screen asks of the rest.
@@ -1227,7 +1231,7 @@ func (s *Shell) refreshRoom() {
 	switch {
 	case told != "":
 	case !s.castUp:
-		told = "No connection to " + map[string]string{"cast": "BRUH Cast", "igor": "the Igor app"}[s.from]
+		told = "No connection to " + map[string]string{"cast": "BRUH Cast", "igor": "Igor Hub"}[s.from]
 	case !s.castHouse:
 		told = "No connection to Home Assistant"
 	case s.room.Name == "":

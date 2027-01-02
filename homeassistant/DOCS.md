@@ -1,4 +1,4 @@
-# Igor
+# Igor Hub
 
 A page in the side bar for all your Igor devices.
 
@@ -7,9 +7,9 @@ A page in the side bar for all your Igor devices.
 1. Put Igor on the device: plug it into your computer, open [Claude Code](https://claude.com/claude-code) and say *"Clone
    https://github.com/bruhautomation/igor and install Igor on the device I plugged in."* Or run its
    [installer](https://github.com/bruhautomation/igor#install) yourself.
-2. Open **Igor** in the side bar. The device shows up under **New on your network**.
+2. Open **Igor Hub** in the side bar. The device shows up under **New on your network**.
 3. Choose its room and select **Add**. That is all: Home Assistant gives it an encryption key of its own, and photos, calendars and the
-   weather come to its screen through this app. Nobody types a key or signs a device in.
+   weather come to its screen through Igor Hub. Nobody types a key or signs a device in.
 
 ### In another house, or on another Wi-Fi
 
@@ -47,14 +47,14 @@ It starts again and opens a network of its own. In Home Assistant, remove the ol
 Remove a device from Home Assistant, or move to a new Home Assistant, and it shows up under **New on your network** again. Select
 **Add** as before. If Home Assistant does not know its key any more, the device lets go of it and gets a new one:
 
-- One this app has known before does that by itself.
+- One Igor Hub has known before does that by itself.
 - One with a screen asks for the **access code** on its screen, under **Settings**, **About**.
 - One without a screen asks you to **hold any button on it for 5 seconds**. Its lights show that it waits.
 
 Its settings stay. You can also start from the device: **Forget Home Assistant** on its screen under **Settings**, **About**, or on
 its own web page.
 
-**Encryption key** under **About** shows the key of a device, should you want a copy. This app does not need it.
+**Encryption key** under **About** shows the key of a device, should you want a copy. Igor Hub does not need it.
 
 Two devices look the same? Under **About**, select **Show which one it is**, and that one lights up.
 
@@ -83,7 +83,7 @@ remembers it. Choose one device, several, or all of them. Everything you change 
 
 The preview shows screensavers, clocks, night and the light ring as they will look. Select it for full size.
 
-**About** has each device's name and room, which change in Home Assistant too, its version, and updates.
+**About** has each device's name and room, which change in Home Assistant too, its versions, and updates.
 
 ## Home screen
 
@@ -103,7 +103,7 @@ cannot be drawn is left out, and Igor shows its own. Home Assistant's own list o
 Choose Home Assistant's calendars under **Home screen**, **Calendar**, for the screens that should show them. Each keeps its color from Home
 Assistant. They have a page of their own beside the clock, with the month, the week, and what is coming up; tap a day to see it.
 **Next events** under **Home screen** puts the next ones on the home screen, in the styles without a list of their own. Under **Screensaver**, they can be the screensaver, or
-the next event a line on another one. They come through this app. The device looks for changes
+the next event a line on another one. They come through Igor Hub. The device looks for changes
 every few minutes, and does not change events.
 
 ## Gestures
@@ -175,7 +175,7 @@ A slider is heard as you take hold of it and as you let go. The home page is sil
 on a device instead of in your browser, which tells you best how they will sound.
 
 **Add your own sound** takes any file your browser can play, such as an MP3 or a WAV, up to 30 seconds. It is made as loud as the
-others, silence at its ends is cut off, and every device gets it. Then you can choose it for any moment. Your sounds stay in this app and
+others, silence at its ends is cut off, and every device gets it. Then you can choose it for any moment. Your sounds stay in Igor Hub and
 on your devices.
 
 ## Wake words
@@ -185,7 +185,7 @@ phrase, and records you saying it. Twenty recordings by everybody who will use i
 **Train** then hands them to a PC in your house, and the finished wake word goes to every device by itself. Choose it under
 **Settings**, **Voice and intercom**. [What the PC needs, and how long it takes](https://github.com/bruhautomation/igor/blob/main/docs/WAKE-WORDS.md).
 
-The recordings are kept in this app, so they are part of Home Assistant's backups. **Delete** removes a wake word and its
+The recordings are kept in Igor Hub, so they are part of Home Assistant's backups. **Delete** removes a wake word and its
 recordings, and takes it off the devices.
 
 ## Panels
@@ -251,33 +251,47 @@ battery at about 80% instead. The device's own safety limits always hold, whatev
 
 ## Updates
 
-Each device has one version. When something is new for it, the list says so: select **Update** or **Update all**, or use Home Assistant's update page.
-That brings everything the device needs. Most updates take seconds; one of the system under Igor restarts the device. A device tries what is new, and goes back to
-what it had by itself when that does not start properly. After an app version that changed nothing on the devices, there is nothing to update.
+Igor comes in pieces with a name each:
 
-**The version beside the name** at the top of the page opens **What's new**: the version of the app and of every device, and what changed.
+- **Igor Hub**: this app. It looks after the devices and brings them updates.
+- **Igor**: what you see and talk to on a device.
+- **Igor OS**: the system under Igor. It starts the device, joins the Wi-Fi and runs Igor. There is one for each model, and it changes seldom.
+- **Igor for Android** and **Igor for iPad and iPhone**: Igor as an app, on a device that keeps its own system. They are updated as apps.
+
+Igor Hub, Igor and the apps are released together and share one number, such as 0.9.20. Igor OS has a number of its own, such as 1, which goes up only when
+Igor OS changes. One from before that has a number like 0.9.3. [What's what](https://github.com/bruhautomation/igor/blob/main/docs/WHATS-WHAT.md) has it all in one picture.
+
+**About** shows both numbers of a device, and beside each whether it is **Up to date**, **Update ready**, or **Update needed**. The last one means that there is a newer
+Igor OS which Igor Hub does not have for this model yet. Igor still works and gets its own updates; only what needs the newer Igor OS is missing, such as
+choosing another Wi-Fi network. A Voice Preview Edition has one number, because there the two are one piece.
+
+When something is new for a device, the list says so: select **Update** or **Update all**, or use Home Assistant's update page.
+That brings everything the device needs. Most updates take seconds; one of Igor OS restarts the device. A device tries what is new, and goes back to
+what it had by itself when that does not start properly. After a version of Igor Hub that changed nothing on the devices, there is nothing to update.
+
+**The version beside the name** at the top of the page opens **What's new**: the versions of Igor Hub and of every device, and what changed in each piece.
 
 The Vizio remote gets a new system only from who built it, because the maker's own files are in it. Who builds Igor themselves signs one and
 sends it with **Install a file you built**, under **About**.
 
-An Android tablet or phone, or an iPad or iPhone, with the Igor app decides about its charging by itself, and no app can change that. For
+An Android tablet or phone, or an iPad or iPhone, with one of the Igor apps decides about its charging by itself, and no app can change that. For
 those, the page offers a **smart plug** instead: choose the plug the charger is in and two levels, and it makes an automation
 in Home Assistant that turns the plug on below the one and off above the other. If the device says nothing for ten
 minutes, the plug is turned on. You find the automation in Home Assistant's own list, and **Remove** takes it away.
 
 ## brAIn
 
-With brAIn installed as well, you can ask it to change settings, rooms and panels. It uses a key this app makes for
-itself, shown as `brain_key` in the app's configuration. Nothing here needs brAIn.
+With brAIn installed as well, you can ask it to change settings, rooms and panels. It uses a key Igor Hub makes for
+itself, shown as `brain_key` in Igor Hub's configuration. Nothing here needs brAIn.
 
 ## How it reaches the devices
 
 The devices are in Home Assistant through its ESPHome integration, encrypted. That carries voice, sound and all
-controls, and works without this app. For the settings, the app opens each device's own web page on your network with
+controls, and works without Igor Hub. For the settings, Igor Hub opens each device's own web page on your network with
 the code that the device gives to Home Assistant. That page is not encrypted, so keep the devices on a network you
-trust. Only administrators see the app.
+trust. Only administrators see Igor Hub.
 
-The screens get their panels from this app at port 8098, each with a key of its own.
+The screens get their panels from Igor Hub at port 8098, each with a key of its own.
 
 ## When a device is not found
 
@@ -286,12 +300,12 @@ Home Assistant is:
 
 1. On the device's screen, or on its own page in a browser, choose **About**, **Home Assistant's address**.
 2. Type the address of Home Assistant, such as `192.168.1.20`.
-3. Open this app. A new device is under **New on your network**. One that was added before connects by itself.
+3. Open **Igor Hub**. A new device is under **New on your network**. One that was added before connects by itself.
 
 While you choose a device's Wi-Fi on your phone, the same field is under **Home Assistant is not found by itself**.
 
 A device remembers where Home Assistant was. When nobody connects to it for half a minute, such as after a restart or with another address,
-it tells this app where it is. Both need this app, and port 8098 open between the device and Home Assistant.
+it tells Igor Hub where it is. Both need Igor Hub, and port 8098 open between the device and Home Assistant.
 
 ## When a device is not reached
 

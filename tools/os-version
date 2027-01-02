@@ -1,0 +1,10 @@
+#!/bin/bash
+# The full number of an Igor OS built now: tools/os-version [Igor's version]
+# The first part is the number people see, from the file OS. The rest is the Igor that is built into it, 0.9.20 as 0.920, so
+# that a build with a newer Igor counts as newer too, which installing over the cable needs. Devices from before Igor OS 1
+# numbered it like Igor, 0.9.3 for example, and take three or four numbers and nothing else: every one of these is higher.
+set -euo pipefail
+cd "$(dirname "$0")/.."; V=${1:-$(cat VERSION)}; N=$(cat OS)
+[[ $N =~ ^[1-9][0-9]*$ ]] || { echo "OS is '$N', not a whole number" >&2; exit 1; }
+IFS=. read -r a b c d <<< "$V"; c=${c:-0}; c=${c%%[!0-9]*}
+echo "$N.$a.$((b * 100 + ${c:-0}))${d:+.$d}"

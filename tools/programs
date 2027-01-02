@@ -1,7 +1,7 @@
 #!/bin/bash
 # Makes the programs that devices are updated with over Wi-Fi, one for each kind of processor:
 #   tools/programs <version> <out folder> [processor...]
-# The Igor app in Home Assistant carries them, so its version and theirs are the same.
+# Igor Hub carries them, so its version and theirs are the same.
 set -euo pipefail
 cd "$(dirname "$0")/.."; V=${1:?version}; OUT=$(mkdir -p "${2:?out folder}" && cd "$2" && pwd); shift 2
 . tools/env.sh

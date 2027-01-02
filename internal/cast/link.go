@@ -1,5 +1,5 @@
 // Package cast is the controls' line to whoever serves this device's pages on the Home Assistant machine:
-// the Igor app, or BRUH Cast, which this was first made for. Either is called Cast here. It holds
+// Igor Hub, or BRUH Cast, which this was first made for. Either is called Cast here. It holds
 // the sign-in to Home Assistant; the controls hold only a secret of their own, which somebody lets in
 // by the code on the screen. Cast says which room this is and how its things are, and is told what
 // fingers did. It checks everything: a screen can reach nothing but its own room.

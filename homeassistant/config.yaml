@@ -1,4 +1,4 @@
-name: Igor
+name: Igor Hub
 description: Add and set up Igor voice assistants and wall panels, one at a time or all together
 version: "0.9.19"
 slug: openigor
@@ -10,13 +10,13 @@ startup: application
 boot: auto
 ingress: true
 ingress_port: 8099
-ingress_stream: true   # a new system for a device is large
+ingress_stream: true   # a new Igor OS for a device is large
 ports:
   8098/tcp: 8098
 ports_description:
   8098/tcp: Where the devices get their panels, and where a computer that trains wake words asks for work
 panel_icon: mdi:microphone-message
-panel_title: Igor
+panel_title: Igor Hub
 panel_admin: true
 options: {}
 schema:

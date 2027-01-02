@@ -307,24 +307,30 @@ def wifi_settings(args, way):
     return 'network={\n ssid=%s\n scan_ssid=1\n %s\n}\n' % (name.encode().hex(), key)
 
 
+def named(version, os_):
+    """Igor and Igor OS as people see them: docs/WHATS-WHAT.md."""
+    return 'Igor %s' % version + (' on Igor OS %s' % os_.split('.')[0] if os_ else '')
+
+
 def install(args, way, serial, state, d):
     if not d['ready'] and not args.file:    # with a file of one's own: somebody is the first to try
         fail('there is no installer for the %s yet.' % d['name'], 'See %s, or let Claude Code look at it.' % d['page'])
     file = image(args, d)
     with tarfile.open(file) as t:
         version = t.extractfile('./version').read().decode().strip()
+        os_ = t.extractfile('./os').read().decode().strip() if './os' in t.getnames() else ''    # not in a file from before Igor OS 1
         ids = t.extractfile('./ids').read().decode().split()
     if d['is'] not in ids:
         fail('that file is for another device.')
     print('\n%s, over its %s.\n' % (d['name'], {'console': 'USB console', 'recovery': 'recovery system'}.get(state, 'Android')))
-    has, _ = way.run('[ -f /opt/igor/device/install ] && [ ! -e /data/igor-os/arrived ] && cat /opt/igor/version')
-    has = has.strip()
-    if has == version:
-        sys.exit('It runs Igor %s already. There is nothing to do.' % version)
+    has, _ = way.run('[ -f /opt/igor/device/install ] && [ ! -e /data/igor-os/arrived ] && cat /opt/igor/version && cat /opt/igor/os 2>/dev/null')
+    has, _, had = has.strip().partition('\n')
+    if has == version and had.strip() == os_:
+        sys.exit('It runs %s already. There is nothing to do.' % named(version, os_))
     if has:
-        print('It runs Igor %s, and gets %s. Its settings stay. If the new one does not run, the one before comes back by itself.' % (has, version))
+        print('It came with %s, and gets %s. Its settings stay. If the new one does not run, the one before comes back by itself.' % (named(has, had.strip()), named(version, os_)))
     else:
-        print('Igor %s goes on it. What is on it now is erased, once Igor has shown that it runs. If it does not\nrun, the device goes back to what it has now, by itself.' % version)
+        print('%s goes on it. What is on it now is erased, once Igor has shown that it runs. If it does not\nrun, the device goes back to what it has now, by itself.' % named(version, os_))
     if not args.yes and input('\nGo ahead? [y/N] ').strip().lower() not in ('y', 'yes'):
         sys.exit('Nothing was changed.')
     wifi = wifi_settings(args, way)
@@ -353,7 +359,7 @@ def install(args, way, serial, state, d):
 def install_chip(args, way, state, d):
     """The same for a microcontroller: Igor is its firmware, and there is no second system to go back to."""
     if state == 'igor' and not args.forget:
-        sys.exit('The %s runs Igor already. New versions come over Wi-Fi: Update, in the Igor app or in Home Assistant.\nTo start over with it, settings and all: --forget' % d['name'])
+        sys.exit('The %s runs Igor already. New versions come over Wi-Fi: Update, in Igor Hub or in Home Assistant.\nTo start over with it, settings and all: --forget' % d['name'])
     file = image(args, d)
     print('\n%s, on %s.\n' % (d['name'], way.port))
     print('Igor becomes its firmware. What is on it now is erased, the Wi-Fi it knows as well. A copy of all of it is saved first,\nso that it can go back: %s' % d['page'])
@@ -374,7 +380,7 @@ def install_chip(args, way, state, d):
     print('3. Telling it your Wi-Fi')
     if way.do('wifi', '--name', name, env=dict(os.environ, IGOR_WIFI_PASSWORD=word)).returncode:
         fail('it runs Igor, but is not on your Wi-Fi.', 'Once more, only this: tools/install-esp.py wifi --port %s --name "<network>"' % way.port)
-    print('\nDone. Open Igor in Home Assistant: it is under New on your network.\nWithout the app: Settings, Devices & services, Discovered.')
+    print('\nDone. Open Igor Hub in Home Assistant: it is under New on your network.\nWithout Igor Hub: Settings, Devices & services, Discovered.')
 
 
 def watch(serial):
@@ -391,7 +397,7 @@ def watch(serial):
             continue
         version, trial, failed, address = m.groups()
         if failed:
-            fail('Igor %s did not run on it, so it went back to what it had.' % failed, 'Its record is in /data/igor-os/trial.log on the device. Claude Code can read it.')
+            fail('%s did not run on it, so it went back to what it had.' % ('Igor ' + failed if failed.startswith('0.') else 'Igor OS ' + failed.split('.')[0]), 'Its record is in /data/igor-os/trial.log on the device. Claude Code can read it.')
         now = 'it runs; it is on your network as %s' % address if address else 'it runs, and joins your Wi-Fi'
         if now != was:
             print('  ' + now, flush=True)

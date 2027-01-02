@@ -23,13 +23,13 @@ import (
 )
 
 // Home Assistant comes to the device, not the other way round: it hears the device's name on the network, or goes to
-// the address it knows. When neither gets it here, the device says to the Igor app where it is. It does so at the
+// the address it knows. When neither gets it here, the device says to Igor Hub where it is. It does so at the
 // address somebody typed, and at the one Home Assistant came from last.
 
 // homeKey is the setting with the address of Home Assistant.
 const homeKey = "device.home"
 
-// appPort is where the Igor app listens, on the computer with Home Assistant.
+// appPort is where Igor Hub listens, on the computer with Home Assistant.
 const appPort = 8098
 
 // hostOf is the computer in what somebody typed: with or without http://, a port, or a page.
@@ -106,10 +106,10 @@ func (g *igor) homing(state string) {
 			a, err := g.knock(h)
 			if err == nil {
 				is = a
-				slog.Info("The Igor app knows where this device is", "app", h, "it is", a)
+				slog.Info("Igor Hub knows where this device is", "app", h, "it is", a)
 				break
 			}
-			slog.Info("The Igor app did not take it", "app", h, "err", err)
+			slog.Info("Igor Hub did not take it", "app", h, "err", err)
 		}
 		say := ""
 		switch _, err := hostOf(g.set.Str(homeKey)); {
@@ -121,7 +121,7 @@ func (g *igor) homing(state string) {
 		case is != "":
 			say = "Found Home Assistant. It knows this device, and connects in a moment."
 		default:
-			say = "Igor does not answer at " + to[0] + ". The Igor app has to run in Home Assistant."
+			say = "Igor does not answer at " + to[0] + ". Igor Hub has to run in Home Assistant."
 		}
 		g.homed.Store(say)
 		if asked && say != "" {
@@ -155,7 +155,7 @@ func (g *igor) knock(host string) (string, error) {
 	b, _ := json.Marshal(k)
 	is, err := g.app(http.MethodPost, to, b)
 	if err == nil && is["is"] == "" {
-		err = errors.New("that is not the Igor app")
+		err = errors.New("that is not Igor Hub")
 	}
 	return is["is"], err
 }

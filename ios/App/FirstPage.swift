@@ -39,7 +39,7 @@ struct FirstPage: View {
                     Text("Open the panel").font(.headline).foregroundColor(FirstPage.ground).frame(maxWidth: .infinity, minHeight: 52)
                         .background(FirstPage.green).clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                 }.padding(.top, 14)
-                Text("Home Assistant finds the device by itself: Settings, Devices & services. To come back to this page, hold the app's icon. Version \(Igor.version).")
+                Text("Igor Hub, the Igor app in Home Assistant, finds this device by itself and sets it up. Without it: Settings, Devices & services. To come back to this page, hold the app's icon. This is Igor for iPad and iPhone \(Igor.version).")
                     .font(.footnote).foregroundColor(FirstPage.soft)
 
                 Button { open(true) } label: {

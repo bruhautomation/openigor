@@ -95,7 +95,7 @@ func (g *igor) keep(c *care, b hw.Battery) {
 		_ = g.set.Set("battery.once", false)
 	}
 	if err := k.Hold(pause); errors.Is(err, errors.ErrUnsupported) {
-		line = "Needs a system update"
+		line = "Needs a newer Igor OS"
 	} else if err != nil {
 		slog.Warn("The battery's charging could not be set", "err", err)
 	}

@@ -2,7 +2,7 @@
 # Puts Igor on a device that runs something else, whatever that is: the recovery system an unlock brings, the
 # maker's own system, any Linux. It needs root, and brings everything else it uses.
 #   takeover [a file with Wi-Fi settings, as wpa_supplicant has them]
-# Beside it lie system.img.gz, initrd, for some a kernel, busybox, igorstart, bootset, chip, device.env, version, ids and sums.
+# Beside it lie system.img.gz, initrd, for some a kernel, busybox, igorstart, bootset, chip, device.env, version, os, ids and sums.
 # What was on the device is touched only once Igor has shown that it runs (base/settle). If it does not, the
 # device starts what it had before.
 umask 022      # some recovery systems let everybody write to what they make
@@ -42,11 +42,11 @@ wifi() {
 }
 # Igor itself is what runs: this is an update, and goes the way of every update, with its trial.
 if [ -f /opt/igor/device/install ] && [ ! -e "$O/arrived" ]; then
-  V=$(cat "$P/version"); [ "$(cat /opt/igor/version)" = "$V" ] && fail "it runs Igor $V already"
+  V=$(cat "$P/os"); [ "$(cat /opt/igor/os 2>/dev/null)" = "$V" ] && fail "it runs Igor $(cat "$P/version") on Igor OS ${V%%.*} already"
   echo "Igor $(cat /opt/igor/version) is on it already and is updated"; wifi
   gunzip -c "$P/system.img.gz" > "$P/system.img" && [ "$(sha256sum < "$P/system.img" | cut -c1-64)" = "$(cut -c1-64 "$P/system.img.sum")" ] || { rm -f "$P/system.img"; fail "the system could not be copied"; }
   R=$(PATH=/usr/sbin:/usr/bin:/sbin:/bin sh /opt/igor/device/install new "$P" "$V" 2>&1) || { rm -f "$P/system.img"; fail "$R"; }
-  { echo "DONE: $NAME starts Igor $V next, and goes back when it does not run."; rm -rf "${P:?}"; sync; [ -n "$STAY" ] || { (sleep 2; reboot) > /dev/null 2>&1 & }; exit 0; }
+  { echo "DONE: $NAME starts Igor $(cat "$P/version") on Igor OS ${V%%.*} next, and goes back when it does not run."; rm -rf "${P:?}"; sync; [ -n "$STAY" ] || { (sleep 2; reboot) > /dev/null 2>&1 & }; exit 0; }
 fi
 free=$(df -k "$DATA" | awk 'END { print $(NF-2) }'); [ "$free" -gt 230000 ] || fail "there are only $((free / 1024)) MB free on $Y, and 225 are needed"
 W=$(fits) || fail "$W"
@@ -59,9 +59,9 @@ echo "copying the system"
 gunzip -c "$P/system.img.gz" > "$O/a" && sync || fail "the system could not be copied"
 echo 3 > /proc/sys/vm/drop_caches
 [ "$(sha256sum < "$O/a" | cut -c1-64)" = "$(cut -c1-64 "$P/system.img.sum")" ] || fail "the storage gave back something else than was written"
-cp "$P/version" "$O/a.version"; : > "$O/arrived"; : > "$O/boot-try"; echo "a 0" > "$O/try"; sync
+cp "$P/os" "$O/a.version"; : > "$O/arrived"; : > "$O/boot-try"; echo "a 0" > "$O/try"; sync
 echo "putting the start-up system in"
-sh $T/bin/bootset new "$P" "$(cat "$P/version")" || { rm -rf "$DATA/igor-os"; sync; fail "the start-up system could not be put in; nothing has changed"; }
+sh $T/bin/bootset new "$P" "$(cat "$P/os")" || { rm -rf "$DATA/igor-os"; sync; fail "the start-up system could not be put in; nothing has changed"; }
 aim      # what this chip's bootloader has to be told
 sync; [ -n "$MOUNTED" ] && umount $DATA
 echo "DONE: $NAME starts Igor $(cat "$P/version") next. The first start takes two or three minutes."

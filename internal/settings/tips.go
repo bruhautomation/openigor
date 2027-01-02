@@ -192,7 +192,7 @@ var tips = map[string]string{
 	"music.delay":     "Makes this device play a little later. Use it when you hear an echo between rooms and this one is first.",
 
 	"device.name": "What the device is called here, in Home Assistant, and when you call it by voice.",
-	"device.home": "For example 192.168.1.20. The Igor app has to run in Home Assistant.",
+	"device.home": "For example 192.168.1.20. Igor Hub has to run in Home Assistant.",
 	"device.room": "The room the device is in. Home Assistant uses it to know which lights you mean.",
 }
 
